@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LogIn } from 'lucide-react';
 import { api } from '../services/api.js';
 import Field from '../components/Field.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function Login({ notice, onLogin }) {
   const [username, setUsername] = useState('');
@@ -45,8 +46,7 @@ export default function Login({ notice, onLogin }) {
             <input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
           </Field>
           <Field label="Password">
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

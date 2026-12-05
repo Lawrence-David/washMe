@@ -990,6 +990,23 @@ tbody tr:hover td:last-child {
   color: var(--muted);
   cursor: not-allowed;
 }
+/* Password box with the show/hide eye inside its right edge */
+.passwordinput {
+  position: relative;
+}
+.passwordinput input {
+  padding-right: 46px;
+}
+.passwordinput input::-ms-reveal {
+  display: none; /* Edge's own eye would show next to ours */
+}
+.eyebtn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+}
 .formrow {
   display: flex;
   gap: 15px;

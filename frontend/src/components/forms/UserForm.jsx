@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../services/api.js';
 import Field from '../Field.jsx';
+import PasswordInput from '../PasswordInput.jsx';
 import FormFooter from '../FormFooter.jsx';
 
 // Owner adds staff accounts, renames them, changes roles, turns accounts off, resets passwords
@@ -87,8 +88,7 @@ export default function UserForm({ item, me, onSaved, onClose }) {
         {isSelf && ' You cannot change your own role or turn off your own account.'}
       </p>
       <Field label={item ? 'New password (leave empty to keep the current one)' : 'Password *'}>
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           value={form.password}
           onChange={set('password')}

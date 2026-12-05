@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api.js';
 import Field from '../Field.jsx';
+import PasswordInput from '../PasswordInput.jsx';
 import FormFooter from '../FormFooter.jsx';
 
 export default function PasswordForm({ onClose }) {
@@ -44,17 +45,10 @@ export default function PasswordForm({ onClose }) {
   return (
     <form onSubmit={save} className="modalform">
       <Field label="Current password">
-        <input
-          type="password"
-          autoFocus
-          autoComplete="current-password"
-          value={form.current}
-          onChange={set('current')}
-        />
+        <PasswordInput autoFocus autoComplete="current-password" value={form.current} onChange={set('current')} />
       </Field>
       <Field label="New password">
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           value={form.next}
           onChange={set('next')}
@@ -62,7 +56,7 @@ export default function PasswordForm({ onClose }) {
         />
       </Field>
       <Field label="Repeat new password">
-        <input type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+        <PasswordInput autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
       </Field>
       {error && (
         <p className="warning" role="alert">
