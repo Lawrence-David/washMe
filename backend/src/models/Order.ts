@@ -18,7 +18,7 @@ const historyEntry = new Schema(
     from: { type: String, default: '' },
     to: { type: String, default: '' },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const orderSchema = new Schema(
@@ -36,7 +36,7 @@ const orderSchema = new Schema(
     completedAt: { type: Date, default: null },
     history: { type: [historyEntry], default: [] },
   },
-  schemaOptions
+  schemaOptions,
 );
 
 orderSchema.index({ status: 1 });

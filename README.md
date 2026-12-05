@@ -12,7 +12,7 @@ washMe/ (repo root)
 │   └── src/
 │       ├── pages/          Login, Dashboard, Orders, Customers, Services, Staff
 │       ├── components/     Modal, OrderTable, UserMenu, Pagination, forms/ ...
-│       ├── constants/      statuses, navigation, orderRules.js (copy of the backend rules)
+│       ├── constants/      navigation, orderValues.js (statuses), orderRules.js (copy of the backend rules)
 │       ├── hooks/          useApi (load data), useDebounced
 │       ├── services/       API client (sends the login cookie)
 │       ├── styles/         main.css
@@ -36,7 +36,7 @@ washMe/ (repo root)
 
 ## Quick start
 
-You need Node.js 20+ and a running MongoDB (local or Atlas).
+You need Node.js 20.19+ (`.nvmrc` says 22) and a running MongoDB (local or Atlas).
 
 ```bash
 npm run install:all
@@ -77,10 +77,24 @@ npm test
 
 Runs the API tests in `backend/test/` against the real app and a throwaway MongoDB database
 (`TEST_MONGODB_URI`, default `mongodb://127.0.0.1:27017/wash-me-ney-ney-test`; the name must contain "test" because it is wiped first).
-They cover login/logout, roles and every order rule below. Run `npm run build` first to also test that the backend serves the frontend.
+They cover login/logout, roles, every order rule below, paging/search and two people editing the same order.
+`backend/test/orderRules.test.ts` also checks that the frontend's copy of the order rules matches the backend.
+Run `npm run build` first to also test that the backend serves the frontend.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the build, the tests and a Docker image build on every pull request and every push to `main`.
 When you change an order rule, add a test for it.
+
+## Code style
+
+```bash
+npm run lint           # ESLint, backend + frontend
+npm run format         # Prettier rewrites the files
+npm run format:check   # what CI runs
+```
+
+Editors pick up `.editorconfig` and `.prettierrc.json`. Line endings are LF for everyone (`.gitattributes`).
+The commit that formatted everything is listed in `.git-blame-ignore-revs`; run
+`git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it.
 
 ## Roles
 
@@ -95,7 +109,7 @@ When you change an order rule, add a test for it.
 
 ## Order rules
 
-Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/constants/orderRules.js` (so the UI only offers valid choices). Keep the two in sync.
+Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/constants/orderRules.js` (so the UI only offers valid choices). Keep the two in sync; a test fails when they disagree.
 
 - New orders always start **Pending**. Payment can be Unpaid, or Paid if the customer pays upfront.
 - Status moves forward: Pending → In Progress → Ready → Completed (plus Cancelled). Steps may be skipped, never reversed by staff.
@@ -104,6 +118,7 @@ Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/con
 - Cancelling a **paid** order needs a decision: **Refunded** (removed from the paid total) or keep **Paid**.
 - Once an order is paid or closed, its customer, service and weight are locked.
 - Every change is logged in the order's activity history (who, what, when).
+- If someone else saved an order while you had it open, your save is refused (`409 ORDER_CHANGED`) instead of overwriting their change; the form offers **Load latest**. `PUT /orders/:id` takes the `updatedAt` it was opened with as `version`.
 - Order codes come from a counter, so a deleted order's code is never reused. Paid orders can't be deleted.
 - Order dates use `APP_TIMEZONE` (default Asia/Manila), not the server's time zone.
 - Each order keeps the price per kg it was created with, even if the service price changes later.
@@ -115,9 +130,9 @@ Everything except `/auth/login` and `/auth/logout` needs a logged-in session coo
 | Resource | Routes |
 |---|---|
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `PUT /auth/password` |
-| customers | `GET/POST /customers`, `GET/PUT/DELETE /customers/:id` (list includes `orderCount`) |
+| customers | `GET /customers?page&limit&q` (paged, A-Z, `q` matches name/phone/email, each with `orderCount`), `POST /customers`, `GET/PUT/DELETE /customers/:id` |
 | services | `GET/POST /services`, `GET/PUT/DELETE /services/:id` |
-| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` |
+| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` (orders include `customerName` / `serviceName`) |
 | users | `GET/POST /users`, `PUT /users/:id` (owner only) |
 
 ## Backend security & validation
@@ -179,4 +194,4 @@ If the frontend must be hosted separately (e.g. Vercel/Netlify), make the host f
 
 ## Limitations
 
-No payment processing (payments are recorded, not collected). Customers and services are not paged.
+No payment processing (payments are recorded, not collected). Services are not paged (a shop has a short price list).

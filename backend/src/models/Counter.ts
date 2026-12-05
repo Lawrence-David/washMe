@@ -4,5 +4,5 @@ import { Schema, model } from 'mongoose';
 // Numbers only ever go up, so an order code is never handed out twice, even after deletes.
 export const Counter = model(
   'Counter',
-  new Schema({ _id: { type: String, required: true }, seq: { type: Number, required: true } }, { versionKey: false })
+  new Schema({ _id: { type: String, required: true }, seq: { type: Number, required: true } }, { versionKey: false }),
 );

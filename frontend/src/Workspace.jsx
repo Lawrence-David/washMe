@@ -3,6 +3,8 @@ import { Menu, Plus, Sparkles } from 'lucide-react';
 import { api } from './services/api.js';
 import { NAV, REFRESH_MS } from './constants';
 import Modal from './components/Modal.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
+import Toast from './components/Toast.jsx';
 import UserMenu from './components/UserMenu.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Orders from './pages/Orders.jsx';
@@ -19,7 +21,12 @@ const PAGE_INFO = {
   orders: { text: 'Track, organize and update laundry orders.', add: 'Order', modal: 'order' },
   customers: { text: 'Keep your customers close and their details handy.', add: 'Customer', modal: 'customer' },
   services: { text: 'Manage your laundry packages and pricing.', add: 'Service', modal: 'service', ownerOnly: true },
-  staff: { text: 'Give each person their own login. Turn accounts off when someone leaves.', add: 'Staff', modal: 'user', ownerOnly: true },
+  staff: {
+    text: 'Give each person their own login. Turn accounts off when someone leaves.',
+    add: 'Staff',
+    modal: 'user',
+    ownerOnly: true,
+  },
 };
 
 const MODAL_TITLES = {
@@ -36,18 +43,21 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
 
   const [page, setPage] = useState('dashboard');
   const [mobileNav, setMobileNav] = useState(false);
-  const [customers, setCustomers] = useState([]);
   const [services, setServices] = useState([]);
   const [listsLoading, setListsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [version, setVersion] = useState(0); // bumped to make pages reload their order data
   const [modal, setModal] = useState(null); // { type, item }
+  const [confirming, setConfirming] = useState(null); // { title, message, onConfirm }
+  const [toast, setToast] = useState(null); // { id, text, tone }
+
+  const notify = useCallback((text, tone = 'ok') => setToast({ id: Date.now(), text, tone }), []);
+  const hideToast = useCallback(() => setToast(null), []);
 
   const loadLists = useCallback(async () => {
     try {
-      const [c, s] = await Promise.all([api.list('customers'), api.list('services')]);
-      setCustomers(c);
-      setServices(s);
+      // Services are a short price list, so all of them are loaded (customers are paged per page)
+      setServices(await api.list('services'));
       setLoadError('');
     } catch (err) {
       setLoadError(err.message);
@@ -77,23 +87,25 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
     };
   }, [refresh]);
 
-  const customerName = (id) => customers.find((c) => c.id === id)?.name || 'Unknown customer';
-  const serviceName = (id) => services.find((s) => s.id === id)?.name || 'Deleted service';
   const open = (type, item = null) => setModal({ type, item });
   const close = () => setModal(null);
   const saved = () => {
+    const what = { order: 'Order', customer: 'Customer', service: 'Service', user: 'Staff account' }[modal?.type];
     setModal(null);
     refresh();
+    if (what) notify(`${what} saved`);
   };
 
-  async function remove(resource, item, label) {
-    if (!confirm(`Delete ${label}? This cannot be undone.`)) return;
-    try {
-      await api.remove(resource, item.id);
-      refresh();
-    } catch (err) {
-      alert(err.message);
-    }
+  function remove(resource, item, label) {
+    setConfirming({
+      title: `Delete ${label}?`,
+      message: 'This cannot be undone.',
+      onConfirm: async () => {
+        await api.remove(resource, item.id); // an error stays in the dialog
+        refresh();
+        notify(`Deleted ${label}`);
+      },
+    });
   }
 
   function navigate(to) {
@@ -101,7 +113,16 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
     setMobileNav(false);
   }
 
-  const shared = { user, isOwner, customers, services, customerName, serviceName, version, open, remove, navigate, listsLoading };
+  const shared = {
+    user,
+    isOwner,
+    services,
+    version,
+    open,
+    remove,
+    navigate,
+    listsLoading,
+  };
   const info = PAGE_INFO[page];
   const current = nav.find((n) => n.id === page);
 
@@ -111,14 +132,22 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
         <div className="brand">
           <img className="brandlogo" src="/brand/wash-me-ney-ney-logo.png" alt="Wash Me Ney Ney logo" />
           <div>
-            <strong>wash me<br />ney ney<span className="branddot">.</span></strong>
+            <strong>
+              wash me
+              <br />
+              ney ney<span className="branddot">.</span>
+            </strong>
             <small>LAUNDRY MANAGEMENT</small>
           </div>
         </div>
         <p className="navlabel">WORKSPACE</p>
         <nav>
           {nav.map((n) => (
-            <button key={n.id} className={'navitem ' + (page === n.id ? 'selected' : '')} onClick={() => navigate(n.id)}>
+            <button
+              key={n.id}
+              className={'navitem ' + (page === n.id ? 'selected' : '')}
+              onClick={() => navigate(n.id)}
+            >
               <n.icon size={19} />
               {n.label}
               {page === n.id && <span className="navdot" />}
@@ -137,8 +166,12 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
 
       <main className="main">
         <header className="topbar">
-          <button className="iconbtn mobilemenu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={21} /></button>
-          <div className="breadcrumb">Workspace <span>/</span> <b>{current?.label}</b></div>
+          <button className="iconbtn mobilemenu" onClick={() => setMobileNav(true)} aria-label="Open menu">
+            <Menu size={21} />
+          </button>
+          <div className="breadcrumb">
+            Workspace <span>/</span> <b>{current?.label}</b>
+          </div>
           <div className="topright">
             <UserMenu user={user} onChangePassword={() => open('password')} onLogout={onLogout} />
           </div>
@@ -147,7 +180,12 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
         <div className="content">
           {loadError && (
             <div className="note">
-              <span><b>Couldn't load data:</b> {loadError} <button className="secondary" onClick={refresh}>Retry</button></span>
+              <span>
+                <b>Couldn't load data:</b> {loadError}{' '}
+                <button className="secondary" onClick={refresh}>
+                  Retry
+                </button>
+              </span>
             </div>
           )}
 
@@ -162,7 +200,9 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
                   <p>{info.text}</p>
                 </div>
                 {(!info.ownerOnly || isOwner) && (
-                  <button className="primary" onClick={() => open(info.modal)}><Plus size={17} /> Add {info.add}</button>
+                  <button className="primary" onClick={() => open(info.modal)}>
+                    <Plus size={17} /> Add {info.add}
+                  </button>
                 )}
               </section>
               {page === 'orders' && <Orders {...shared} />}
@@ -179,7 +219,7 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
       {modal && (
         <Modal title={MODAL_TITLES[modal.type](modal.item)} onClose={close}>
           {modal.type === 'order' && (
-            <OrderForm order={modal.item} customers={customers} services={services} role={user.role} onSaved={saved} onClose={close} />
+            <OrderForm order={modal.item} services={services} role={user.role} onSaved={saved} onClose={close} />
           )}
           {modal.type === 'customer' && <CustomerForm item={modal.item} onSaved={saved} onClose={close} />}
           {modal.type === 'service' && <ServiceForm item={modal.item} onSaved={saved} onClose={close} />}
@@ -197,6 +237,8 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
           {modal.type === 'password' && <PasswordForm onClose={close} />}
         </Modal>
       )}
+      {confirming && <ConfirmDialog {...confirming} onClose={() => setConfirming(null)} />}
+      <Toast toast={toast} onDone={hideToast} />
     </div>
   );
 }

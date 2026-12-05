@@ -2,6 +2,9 @@
   "name": "wash-me-ney-ney-api",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
@@ -9,7 +12,10 @@
     "seed": "tsx src/scripts/seed.ts",
     "create-user": "tsx src/scripts/createUser.ts",
     "migrate-statuses": "tsx src/scripts/migrateStatuses.ts",
-    "test": "tsx --test test/api.test.ts"
+    "test": "tsx --test test/orderRules.test.ts test/api.test.ts",
+    "lint": "eslint .",
+    "format": "prettier --write src test",
+    "format:check": "prettier --check src test"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
@@ -22,11 +28,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

@@ -16,6 +16,7 @@ export const createOrderBody = z
   .strict();
 
 // Only send the fields that changed. The rules in utils/orderRules.ts decide what's allowed.
+// `version` is the order's updatedAt as it was loaded; the save is refused if the order changed since.
 export const updateOrderBody = z
   .object({
     customerId: objectId,
@@ -23,10 +24,11 @@ export const updateOrderBody = z
     weight,
     status: z.enum(STATUSES),
     payment: z.enum(PAYMENTS),
+    version: z.iso.datetime(),
   })
   .partial()
   .strict()
-  .refine((o) => Object.keys(o).length > 0, 'Provide at least one field to update');
+  .refine((o) => Object.keys(o).some((k) => k !== 'version'), 'Provide at least one field to update');
 
 export const orderListQuery = z
   .object({

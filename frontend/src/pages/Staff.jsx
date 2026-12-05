@@ -15,7 +15,13 @@ export default function Staff({ user, version, open }) {
       <div className="tablewrap">
         <table>
           <thead>
-            <tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+            <tr>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
           </thead>
           <tbody>
             {users.map((u) => (
@@ -23,19 +29,32 @@ export default function Staff({ user, version, open }) {
                 <td>
                   <div className="customername">
                     <span className="initial">{initials(u.name)}</span>
-                    <strong>{u.name}{u.id === user.id && <span className="you"> (you)</span>}</strong>
+                    <strong>
+                      {u.name}
+                      {u.id === user.id && <span className="you"> (you)</span>}
+                    </strong>
                   </div>
                 </td>
                 <td>@{u.username}</td>
-                <td><span className={'rolepill ' + u.role}>{u.role === 'owner' ? 'Owner' : 'Staff'}</span></td>
-                <td><span className={'badge ' + (u.active ? 'badge-ready' : 'badge-cancelled')}>{u.active ? 'Active' : 'Turned off'}</span></td>
-                <td><RowActions onEdit={() => open('user', u)} /></td>
+                <td>
+                  <span className={'rolepill ' + u.role}>{u.role === 'owner' ? 'Owner' : 'Staff'}</span>
+                </td>
+                <td>
+                  <span className={'badge ' + (u.active ? 'badge-ready' : 'badge-cancelled')}>
+                    {u.active ? 'Active' : 'Turned off'}
+                  </span>
+                </td>
+                <td>
+                  <RowActions onEdit={() => open('user', u)} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         {!res.data && !res.error ? (
-          <div className="empty"><span>Loading staff...</span></div>
+          <div className="empty">
+            <span>Loading staff...</span>
+          </div>
         ) : (
           users.length === 0 && <Empty text="Add a staff account to get started." />
         )}

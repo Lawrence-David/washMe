@@ -1,6 +1,9 @@
 {
   "name": "wash-me-ney-ney",
   "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
   "version": "1.0.0",
   "scripts": {
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
@@ -8,9 +11,12 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "start": "npm --prefix backend start",
-    "seed": "npm --prefix backend run seed",
+    "seed": "npm --prefix backend run seed --",
     "create-user": "npm --prefix backend run create-user --",
     "migrate-statuses": "npm --prefix backend run migrate-statuses --",
-    "test": "npm --prefix backend test"
+    "test": "npm --prefix backend test",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "format": "npm --prefix backend run format && npm --prefix frontend run format",
+    "format:check": "npm --prefix backend run format:check && npm --prefix frontend run format:check"
   }
 }

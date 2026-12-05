@@ -29,7 +29,11 @@ export default function Login({ notice, onLogin }) {
         <div className="brand loginbrand">
           <img className="brandlogo" src="/brand/wash-me-ney-ney-logo.png" alt="Wash Me Ney Ney logo" />
           <div>
-            <strong>wash me<br />ney ney<span className="branddot">.</span></strong>
+            <strong>
+              wash me
+              <br />
+              ney ney<span className="branddot">.</span>
+            </strong>
             <small>LAUNDRY MANAGEMENT</small>
           </div>
         </div>
@@ -41,9 +45,18 @@ export default function Login({ notice, onLogin }) {
             <input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
           </Field>
           <Field label="Password">
-            <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </Field>
-          {error && <p className="warning" role="alert">{error}</p>}
+          {error && (
+            <p className="warning" role="alert">
+              {error}
+            </p>
+          )}
           <button type="submit" className="primary loginbtn" disabled={busy}>
             <LogIn size={17} /> {busy ? 'Logging in...' : 'Log in'}
           </button>

@@ -4,9 +4,13 @@ import { Pencil, Trash2 } from 'lucide-react';
 export default function RowActions({ onEdit, onDelete, editLabel = 'Edit' }) {
   return (
     <div className="actions">
-      <button className="iconbtn" aria-label={editLabel} title={editLabel} onClick={onEdit}><Pencil size={16} /></button>
+      <button className="iconbtn" aria-label={editLabel} title={editLabel} onClick={onEdit}>
+        <Pencil size={16} />
+      </button>
       {onDelete && (
-        <button className="iconbtn delete" aria-label="Delete" title="Delete" onClick={onDelete}><Trash2 size={16} /></button>
+        <button className="iconbtn delete" aria-label="Delete" title="Delete" onClick={onDelete}>
+          <Trash2 size={16} />
+        </button>
       )}
     </div>
   );

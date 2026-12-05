@@ -25,6 +25,6 @@ export const User = model(
           return ret;
         },
       },
-    }
-  )
+    },
+  ),
 );

@@ -1,15 +1,36 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { Customer, Order } from '../models';
+import { containsRegex } from '../utils/search';
 
-// Each customer comes with orderCount, counted by the database (the frontend no longer
-// has every order loaded, because the order list is paged)
+// GET /customers?page=1&limit=20&q=juan  (q matches name, phone or email)
+// Paged and sorted by name. Each customer comes with orderCount, counted by the database.
 export const getCustomers = async (_req: Request, res: Response) => {
-  const [customers, counts] = await Promise.all([
-    Customer.find().sort({ _id: 1 }),
-    Order.aggregate<{ _id: unknown; n: number }>([{ $group: { _id: '$customerId', n: { $sum: 1 } } }]),
+  const { page, limit, q } = res.locals.query;
+  // mongoose.trusted: the operators are built here, so sanitizeFilter may let them through
+  const rx = q ? mongoose.trusted({ $regex: containsRegex(q) }) : null;
+  const filter = rx ? { $or: [{ name: rx }, { phone: rx }, { email: rx }] } : {};
+
+  const [total, customers] = await Promise.all([
+    Customer.countDocuments(filter),
+    Customer.find(filter)
+      .collation({ locale: 'en', strength: 2 }) // A-Z ignoring upper/lower case
+      .sort({ name: 1, _id: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+  ]);
+  const counts = await Order.aggregate<{ _id: unknown; n: number }>([
+    { $match: { customerId: { $in: customers.map((c) => c._id) } } },
+    { $group: { _id: '$customerId', n: { $sum: 1 } } },
   ]);
   const byId = new Map(counts.map((c) => [String(c._id), c.n]));
-  res.json(customers.map((c) => ({ ...c.toJSON(), orderCount: byId.get(c.id) ?? 0 })));
+  res.json({
+    items: customers.map((c) => ({ ...c.toJSON(), orderCount: byId.get(c.id) ?? 0 })),
+    total,
+    page,
+    limit,
+    pages: Math.max(1, Math.ceil(total / limit)),
+  });
 };
 
 export const getCustomer = async (req: Request, res: Response) => {
@@ -28,7 +49,7 @@ export const updateCustomer = async (req: Request, res: Response) => {
   const customer = await Customer.findByIdAndUpdate(
     req.params.id,
     { name, phone, email },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   );
   if (!customer) return res.status(404).json({ error: 'Not found' });
   res.json(customer);

@@ -29,18 +29,46 @@ export default function PasswordForm({ onClose }) {
   if (done) {
     return (
       <div className="modalform">
-        <p className="success"><CheckCircle2 size={18} /> Password changed. Other devices using your account were logged out.</p>
-        <div className="modalfooter"><button type="button" className="primary" onClick={onClose}>Done</button></div>
+        <p className="success">
+          <CheckCircle2 size={18} /> Password changed. Other devices using your account were logged out.
+        </p>
+        <div className="modalfooter">
+          <button type="button" className="primary" onClick={onClose}>
+            Done
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <form onSubmit={save} className="modalform">
-      <Field label="Current password"><input type="password" autoFocus autoComplete="current-password" value={form.current} onChange={set('current')} /></Field>
-      <Field label="New password"><input type="password" autoComplete="new-password" value={form.next} onChange={set('next')} placeholder="At least 8 characters" /></Field>
-      <Field label="Repeat new password"><input type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} /></Field>
-      {error && <p className="warning" role="alert">{error}</p>}
+      <Field label="Current password">
+        <input
+          type="password"
+          autoFocus
+          autoComplete="current-password"
+          value={form.current}
+          onChange={set('current')}
+        />
+      </Field>
+      <Field label="New password">
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={form.next}
+          onChange={set('next')}
+          placeholder="At least 8 characters"
+        />
+      </Field>
+      <Field label="Repeat new password">
+        <input type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} />
+      </Field>
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
+      )}
       <FormFooter onClose={onClose} saving={saving} label="Change password" />
     </form>
   );

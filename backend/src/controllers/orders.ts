@@ -5,8 +5,28 @@ import type { Status, Payment } from '../models';
 import { nextOrderCode } from '../utils/orderCode';
 import { shopDate } from '../utils/date';
 import { isLocked, statusChangeError, paymentChangeError, finalStateError } from '../utils/orderRules';
+import { containsRegex } from '../utils/search';
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+type OrderDoc = InstanceType<typeof Order>;
+
+// Adds customerName and serviceName, so the frontend doesn't need every customer loaded
+// to show an order. null means the customer or service was deleted.
+async function withNames(list: OrderDoc[]) {
+  const ids = (key: 'customerId' | 'serviceId') => mongoose.trusted({ $in: [...new Set(list.map((o) => o[key]))] });
+  const [customers, services] = await Promise.all([
+    Customer.find({ _id: ids('customerId') }).select('name'),
+    Service.find({ _id: ids('serviceId') }).select('name'),
+  ]);
+  const customerName = new Map(customers.map((c) => [c.id, c.name]));
+  const serviceName = new Map(services.map((s) => [s.id, s.name]));
+  return list.map((o) => ({
+    ...o.toJSON(),
+    customerName: customerName.get(String(o.customerId)) ?? null,
+    serviceName: serviceName.get(String(o.serviceId)) ?? null,
+  }));
+}
+const withName = async (order: OrderDoc) => (await withNames([order]))[0];
+
 const money = (n: number) => Math.round(n * 100) / 100;
 
 // GET /orders?page=1&limit=20&status=Ready&q=juan&from=2026-11-01&to=2026-11-30
@@ -20,7 +40,7 @@ export const getOrders = async (_req: Request, res: Response) => {
   if (customerId) filter.customerId = customerId;
   if (from || to) filter.date = mongoose.trusted({ ...(from && { $gte: from }), ...(to && { $lte: to }) });
   if (q) {
-    const rx = new RegExp(escapeRegex(q), 'i');
+    const rx = containsRegex(q);
     const [customers, services] = await Promise.all([
       Customer.find({ name: mongoose.trusted({ $regex: rx }) }).select('_id'),
       Service.find({ name: mongoose.trusted({ $regex: rx }) }).select('_id'),
@@ -40,7 +60,7 @@ export const getOrders = async (_req: Request, res: Response) => {
       .limit(limit)
       .select('-history'),
   ]);
-  res.json({ items, total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
+  res.json({ items: await withNames(items), total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) });
 };
 
 // Dashboard numbers, counted by the database instead of loading every order
@@ -73,7 +93,7 @@ export const getOrderStats = async (_req: Request, res: Response) => {
 export const getOrder = async (req: Request, res: Response) => {
   const order = await Order.findById(req.params.id);
   if (!order) return res.status(404).json({ error: 'Not found' });
-  res.json(order);
+  res.json(await withName(order));
 };
 
 export const createOrder = async (req: Request, res: Response) => {
@@ -99,7 +119,7 @@ export const createOrder = async (req: Request, res: Response) => {
       ...(payment === 'Paid' ? [{ ...who, action: 'payment', from: 'Unpaid', to: 'Paid' }] : []),
     ],
   });
-  res.status(201).json(order);
+  res.status(201).json(await withName(order));
 };
 
 export const updateOrder = async (req: Request, res: Response) => {
@@ -113,7 +133,14 @@ export const updateOrder = async (req: Request, res: Response) => {
     weight: number;
     status: Status;
     payment: Payment;
+    version: string;
   }>;
+
+  // 0. Someone else saved this order after it was opened here: don't overwrite their change.
+  // `version` is the updatedAt the browser loaded the order with.
+  const loadedAt = order.get('updatedAt') as Date;
+  if (body.version !== undefined && body.version !== loadedAt.toISOString()) return staleOrder(res);
+
   const current = { status: order.status as Status, payment: order.payment as Payment };
 
   const customerChanged = body.customerId !== undefined && body.customerId !== String(order.customerId);
@@ -181,9 +208,24 @@ export const updateOrder = async (req: Request, res: Response) => {
     if (next.payment === 'Unpaid') order.paidAt = null;
   }
 
-  if (order.isModified()) await order.save();
-  res.json(order);
+  if (order.isModified()) {
+    // Only save if nobody changed the order since it was read above (two saves at the same moment)
+    order.$where = { updatedAt: loadedAt };
+    try {
+      await order.save();
+    } catch (err) {
+      if (err instanceof mongoose.Error.DocumentNotFoundError) return staleOrder(res);
+      throw err;
+    }
+  }
+  res.json(await withName(order));
 };
+
+const staleOrder = (res: Response) =>
+  res.status(409).json({
+    error: 'Someone else changed this order while you had it open. Load the latest version and try again.',
+    code: 'ORDER_CHANGED',
+  });
 
 // Owner only (see routes). Paid orders are kept for the records: cancel them instead.
 export const deleteOrder = async (req: Request, res: Response) => {

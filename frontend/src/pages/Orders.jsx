@@ -21,7 +21,7 @@ export default function Orders(props) {
 
   const res = useApi(
     () => api.list('orders', { page, limit: PAGE_SIZE, q, status, from, to }),
-    [page, q, status, from, to, version]
+    [page, q, status, from, to, version],
   );
   const data = res.data;
 
@@ -43,19 +43,34 @@ export default function Orders(props) {
       <div className="listtoolbar">
         <div className="search">
           <Search size={18} />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, customer or service..." aria-label="Search orders" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search code, customer or service..."
+            aria-label="Search orders"
+          />
         </div>
         <div className="filters">
           <div className="selectwrap">
             <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
               <option value="">All statuses</option>
-              {STATUSES.map((s) => <option key={s}>{s}</option>)}
+              {STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
             </select>
             <ChevronDown size={15} />
           </div>
-          <label className="datefilter">From <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="datefilter">To <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label>
-          {filtered && <button className="secondary" onClick={clear}><X size={15} /> Clear</button>}
+          <label className="datefilter">
+            From <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label className="datefilter">
+            To <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          </label>
+          {filtered && (
+            <button className="secondary" onClick={clear}>
+              <X size={15} /> Clear
+            </button>
+          )}
         </div>
       </div>
       {res.error && <p className="warning listerror">{res.error}</p>}
@@ -65,7 +80,9 @@ export default function Orders(props) {
         loading={!data && !res.error}
         emptyText={filtered ? 'No orders match these filters.' : 'Try adding an order.'}
       />
-      {data && <Pagination page={data.page} pages={data.pages} total={data.total} limit={data.limit} onPage={setPage} />}
+      {data && (
+        <Pagination page={data.page} pages={data.pages} total={data.total} limit={data.limit} onPage={setPage} />
+      )}
     </section>
   );
 }

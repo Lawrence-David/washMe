@@ -11,6 +11,6 @@ export const Session = model(
       // MongoDB deletes the row by itself once this time has passed (TTL index)
       expiresAt: { type: Date, required: true, expires: 0 },
     },
-    { versionKey: false, timestamps: { createdAt: true, updatedAt: false } }
-  )
+    { versionKey: false, timestamps: { createdAt: true, updatedAt: false } },
+  ),
 );

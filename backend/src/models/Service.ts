@@ -9,6 +9,6 @@ export const Service = model(
       price: { type: Number, required: true, min: 0 },
       detail: { type: String, trim: true, default: '', maxlength: 300 },
     },
-    schemaOptions
-  )
+    schemaOptions,
+  ),
 );

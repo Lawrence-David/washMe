@@ -27,10 +27,20 @@ export default function CustomerForm({ item, onSaved, onClose }) {
 
   return (
     <form onSubmit={save} className="modalform">
-      <Field label="Full name *"><input required autoFocus value={form.name} onChange={set('name')} placeholder="Juan Dela Cruz" /></Field>
-      <Field label="Phone number"><input value={form.phone} onChange={set('phone')} placeholder="09XX XXX XXXX" /></Field>
-      <Field label="Email address"><input type="email" value={form.email} onChange={set('email')} placeholder="name@example.com" /></Field>
-      {error && <p className="warning" role="alert">{error}</p>}
+      <Field label="Full name *">
+        <input required autoFocus value={form.name} onChange={set('name')} placeholder="Juan Dela Cruz" />
+      </Field>
+      <Field label="Phone number">
+        <input value={form.phone} onChange={set('phone')} placeholder="09XX XXX XXXX" />
+      </Field>
+      <Field label="Email address">
+        <input type="email" value={form.email} onChange={set('email')} placeholder="name@example.com" />
+      </Field>
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
+      )}
       <FormFooter onClose={onClose} saving={saving} label={item ? 'Save changes' : 'Create customer'} />
     </form>
   );

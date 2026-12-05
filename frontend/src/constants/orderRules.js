@@ -1,7 +1,8 @@
-import { STATUSES } from './index.js';
+import { STATUSES, PAYMENTS } from './orderValues.js';
 
 // Copy of the backend rules (backend/src/utils/orderRules.ts), used to show only valid
-// choices. The backend still checks everything. Keep both files in sync.
+// choices. The backend still checks everything. Keep both files in sync:
+// backend/test/orderRules.test.ts fails when they disagree.
 
 export const FLOW = ['Pending', 'In Progress', 'Ready', 'Completed'];
 
@@ -29,7 +30,7 @@ export function paymentOptions(payment, nextStatus, role) {
     allowed.add('Paid');
     allowed.add('Unpaid');
   }
-  return ['Unpaid', 'Paid', 'Refunded'].filter((p) => allowed.has(p));
+  return PAYMENTS.filter((p) => allowed.has(p));
 }
 
 export function finalStateError({ status, payment }) {
