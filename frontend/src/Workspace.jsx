@@ -115,7 +115,18 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
   function navigate(to) {
     setPage(to);
     setMobileNav(false);
+    window.scrollTo(0, 0); // a new page starts at the top
   }
+
+  // Escape closes the slide-in menu on tablets and phones
+  useEffect(() => {
+    if (!mobileNav) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileNav(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileNav]);
 
   const shared = {
     user,

@@ -25,18 +25,22 @@ export default function OrderTable({ orders, loading, isOwner, open, remove, emp
                 <strong>{o.code}</strong>
                 <small>{o.date}</small>
               </td>
-              <td>{o.customerName ?? 'Deleted customer'}</td>
-              <td>
-                {o.serviceName ?? 'Deleted service'}
-                <small>
-                  {o.weight} kg × {peso(o.price)}
-                </small>
+              <td data-label="Customer">{o.customerName ?? 'Deleted customer'}</td>
+              <td data-label="Service">
+                <span className="cellstack">
+                  {o.serviceName ?? 'Deleted service'}
+                  <small>
+                    {o.weight} kg × {peso(o.price)}
+                  </small>
+                </span>
               </td>
-              <td className={'strong' + (o.payment === 'Refunded' ? ' refunded' : '')}>{peso(o.weight * o.price)}</td>
-              <td>
+              <td data-label="Amount" className={'strong' + (o.payment === 'Refunded' ? ' refunded' : '')}>
+                {peso(o.weight * o.price)}
+              </td>
+              <td data-label="Status">
                 <Badge>{o.status}</Badge>
               </td>
-              <td>
+              <td data-label="Payment">
                 <Badge>{o.payment}</Badge>
               </td>
               <td>

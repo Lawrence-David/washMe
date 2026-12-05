@@ -35,11 +35,11 @@ export default function Staff({ user, version, open }) {
                     </strong>
                   </div>
                 </td>
-                <td>@{u.username}</td>
-                <td>
+                <td data-label="Username">@{u.username}</td>
+                <td data-label="Role">
                   <span className={'rolepill ' + u.role}>{u.role === 'owner' ? 'Owner' : 'Staff'}</span>
                 </td>
-                <td>
+                <td data-label="Status">
                   <span className={'badge ' + (u.active ? 'badge-ready' : 'badge-cancelled')}>
                     {u.active ? 'Active' : 'Turned off'}
                   </span>

@@ -58,9 +58,9 @@ export default function Customers({ version, isOwner, open, remove }) {
                     <strong>{c.name}</strong>
                   </div>
                 </td>
-                <td>{c.phone || '—'}</td>
-                <td>{c.email || '—'}</td>
-                <td>{c.orderCount ?? 0}</td>
+                <td data-label="Phone">{c.phone || '—'}</td>
+                <td data-label="Email">{c.email || '—'}</td>
+                <td data-label="Orders">{c.orderCount ?? 0}</td>
                 <td>
                   <RowActions
                     onEdit={() => open('customer', c)}
