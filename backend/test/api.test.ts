@@ -95,11 +95,9 @@ describe('login and logout', () => {
 });
 
 describe('roles', () => {
-  it('staff cannot manage services, staff accounts or delete orders', async () => {
+  it('staff cannot manage services or staff accounts', async () => {
     assert.equal((await staff.post('/api/services', { name: 'Dry Clean', price: 99 })).status, 403);
     assert.equal((await staff.get('/api/users')).status, 403);
-    const order = await newOrder();
-    assert.equal((await staff.del(`/api/orders/${order.id}`)).status, 403);
   });
 
   it('the owner cannot turn off their own account', async () => {
@@ -193,15 +191,13 @@ describe('order rules', () => {
     ]);
   });
 
-  it('paid orders cannot be deleted, and deleted order codes are never reused', async () => {
+  it('orders cannot be deleted by anyone, paid or not', async () => {
+    const unpaid = await newOrder();
     const paid = await newOrder('Paid');
-    assert.equal((await owner.del(`/api/orders/${paid.id}`)).status, 409);
-
-    const last = await newOrder();
-    assert.equal((await owner.del(`/api/orders/${last.id}`)).status, 200);
-    const next = await newOrder();
-    const num = (code: string) => Number(code.split('-')[1]);
-    assert.equal(num(next.code), num(last.code) + 1);
+    assert.equal((await owner.del(`/api/orders/${unpaid.id}`)).status, 404);
+    assert.equal((await owner.del(`/api/orders/${paid.id}`)).status, 404);
+    assert.equal((await staff.del(`/api/orders/${unpaid.id}`)).status, 404);
+    assert.equal((await owner.get(`/api/orders/${unpaid.id}`)).status, 200);
   });
 });
 

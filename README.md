@@ -105,7 +105,7 @@ The commit that formatted everything is listed in `.git-blame-ignore-revs`; run
 | Add / edit customers, create orders | ✓ | ✓ |
 | Move orders forward, mark paid, cancel (refund or keep payment) | ✓ | ✓ |
 | Add / change services and prices | | ✓ |
-| Delete customers, services, unpaid orders | | ✓ |
+| Delete customers (with no orders) and services | | ✓ |
 | Manage staff accounts | | ✓ |
 
 ## Order rules
@@ -123,7 +123,7 @@ Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/con
 - Once an order is paid or closed, its customer, service and weight are locked.
 - Every change is logged in the order's activity history (who, what, when).
 - If someone else saved an order while you had it open, your save is refused (`409 ORDER_CHANGED`) instead of overwriting their change; the form offers **Load latest**. `PUT /orders/:id` takes the `updatedAt` it was opened with as `version`.
-- Order codes come from a counter, so a deleted order's code is never reused. Paid orders can't be deleted.
+- Orders are never deleted, by anyone. A mistaken or unwanted order is **cancelled**, so it stays in the records with its history. Order codes come from a counter and are never reused.
 - A new customer can be added right from the order form (**New customer** next to the customer picker), so a walk-in doesn't mean leaving the order.
 - Order dates use `APP_TIMEZONE` (default Asia/Manila), not the server's time zone.
 - Each order keeps the price per kg it was created with, even if the service price changes later.
@@ -143,7 +143,7 @@ Everything except `/auth/login` and `/auth/logout` needs a logged-in session coo
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `PUT /auth/password` |
 | customers | `GET /customers?page&limit&q` (paged, A-Z, `q` matches name/phone/email, each with `orderCount`), `POST /customers` (`409 PHONE_IN_USE` unless `allowSamePhone`), `GET/PUT/DELETE /customers/:id` |
 | services | `GET/POST /services`, `GET/PUT/DELETE /services/:id` |
-| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged; `status` may list several, comma-separated), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` (orders include `customerName` / `serviceName`) |
+| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged; `status` may list several, comma-separated), `GET /orders/stats`, `POST /orders`, `GET/PUT /orders/:id` (no DELETE; orders include `customerName` / `serviceName`) |
 | users | `GET/POST /users`, `PUT /users/:id` (owner only) |
 
 ## Backend security & validation
