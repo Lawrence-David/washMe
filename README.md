@@ -3,7 +3,7 @@
 Laundry shop management app: React + Vite frontend with an Express + MongoDB (TypeScript) backend.
 
 ```
-wash-me-ney-ney/
+washMe/ (repo root)
 ├── package.json            convenience scripts (install:all, dev:backend, ...)
 ├── frontend/               React + Vite app
 │   ├── public/brand/       logo + BRAND-COLORS.md
