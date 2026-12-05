@@ -32,6 +32,7 @@ async function request(path, { method = 'GET', body, query } = {}) {
     const err = new Error(data.error || 'Request failed');
     err.status = res.status;
     err.code = data.code;
+    err.data = data; // e.g. the existing customer for PHONE_IN_USE
     throw err;
   }
   return data;
