@@ -1,15 +1,14 @@
-import { Trash2 } from 'lucide-react';
 import Badge from './Badge.jsx';
 import Empty from './Empty.jsx';
 import { peso } from '../utils/format.js';
 import { statusChoices, paymentChoices, badgeClass } from '../constants/orderSteps.js';
 
 // The order lists (Dashboard and Orders page). Clicking a row opens the order. The order code is
-// also a button, so the keyboard can reach it. Only the owner gets an Actions column, for deleting.
+// also a button, so the keyboard can reach it. Orders are never deleted: they're cancelled instead.
 // Status and Payment are dropdowns (only forward choices); changeOrder saves them, asking first
 // for the ones that can't be taken back. `rowSave` is a change being saved, shown on its row
 // straight away until the reloaded list has it.
-export default function OrderTable({ orders, loading, isOwner, open, remove, changeOrder, rowSave, emptyText }) {
+export default function OrderTable({ orders, loading, open, changeOrder, rowSave, emptyText }) {
   const shown = (o) => (rowSave?.id === o.id && o.updatedAt === rowSave.from ? { ...o, ...rowSave.change } : o);
   const saving = (o) => rowSave?.id === o.id && !rowSave.done;
 
@@ -24,11 +23,6 @@ export default function OrderTable({ orders, loading, isOwner, open, remove, cha
             <th>Amount</th>
             <th>Status</th>
             <th>Payment</th>
-            {isOwner && (
-              <th className="cellactions">
-                <span className="visuallyhidden">Actions</span>
-              </th>
-            )}
           </tr>
         </thead>
         <tbody>
@@ -77,22 +71,6 @@ export default function OrderTable({ orders, loading, isOwner, open, remove, cha
                     onChange={(payment) => changeOrder(raw, { payment })}
                   />
                 </td>
-                {isOwner && (
-                  <td className="cellactions">
-                    {/* Paid orders are kept for the records */}
-                    {o.payment !== 'Paid' && (
-                      <button
-                        type="button"
-                        className="iconbtn delete"
-                        aria-label={`Delete order ${o.code}`}
-                        title="Delete"
-                        onClick={() => remove('orders', raw, `order ${o.code}`)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </td>
-                )}
               </tr>
             );
           })}

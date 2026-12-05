@@ -224,16 +224,3 @@ const staleOrder = (res: Response) =>
     error: 'Someone else changed this order while you had it open. Load the latest version and try again.',
     code: 'ORDER_CHANGED',
   });
-
-// Owner only (see routes). Paid orders are kept for the records: cancel them instead.
-export const deleteOrder = async (req: Request, res: Response) => {
-  const order = await Order.findById(req.params.id);
-  if (!order) return res.status(404).json({ error: 'Not found' });
-  if (order.payment === 'Paid') {
-    return res.status(409).json({
-      error: "Paid orders can't be deleted. Cancel the order and choose to refund or keep the payment instead.",
-    });
-  }
-  await order.deleteOne();
-  res.json({ success: true });
-};
