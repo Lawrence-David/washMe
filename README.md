@@ -4,7 +4,9 @@ Laundry shop management app: React + Vite frontend with an Express + MongoDB (Ty
 
 ```
 washMe/ (repo root)
-├── package.json            convenience scripts (install:all, dev:backend, ...)
+├── package.json            convenience scripts (install:all, dev:backend, test, build, start ...)
+├── Dockerfile              one production image: API + built frontend
+├── .github/workflows/      CI: build + API tests on every pull request
 ├── frontend/               React + Vite app
 │   ├── public/brand/       logo + BRAND-COLORS.md
 │   └── src/
@@ -18,6 +20,7 @@ washMe/ (repo root)
 │       ├── App.jsx         shows Login or the Workspace
 │       └── Workspace.jsx   sidebar, top bar, pages, modals
 └── backend/                Express + MongoDB API
+    ├── test/               API tests (node:test, real MongoDB test database)
     └── src/
         ├── config/         env parsing/validation, database connection
         ├── models/         Mongoose models (User, Session, Customer, Service, Order, Counter)
@@ -27,7 +30,7 @@ washMe/ (repo root)
         ├── routes/         URL routes (validation + controller wiring)
         ├── utils/          orderRules, orderCode, password hashing, shop date
         ├── scripts/        seed.ts sample data, createUser.ts
-        ├── app.ts          Express app setup
+        ├── app.ts          Express app setup (also serves frontend/dist when it is built)
         └── server.ts       entry point (DB connect + listen)
 ```
 
@@ -38,10 +41,9 @@ You need Node.js 20+ and a running MongoDB (local or Atlas).
 ```bash
 npm run install:all
 cp backend/.env.example backend/.env      # adjust MONGODB_URI / CORS_ORIGIN if needed
-cp frontend/.env.example frontend/.env    # VITE_API_URL (default http://localhost:4000/api)
 npm run seed             # sample data + dev logins from SEED_* in backend/.env
 npm run dev:backend      # http://localhost:4000
-npm run dev:frontend     # http://localhost:5173 (second terminal)
+npm run dev:frontend     # open http://localhost:5173 (second terminal); it forwards /api to the backend
 ```
 
 `npm run seed -- --reset` replaces customers, services and orders (logins are kept).
@@ -66,6 +68,19 @@ npm run migrate-statuses                # moves them to In Progress (safe to run
 ```
 
 Each moved order gets a "Status update" line in its activity log. The API prints a warning at startup while any old statuses remain.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the API tests in `backend/test/` against the real app and a throwaway MongoDB database
+(`TEST_MONGODB_URI`, default `mongodb://127.0.0.1:27017/wash-me-ney-ney-test`; the name must contain "test" because it is wiped first).
+They cover login/logout, roles and every order rule below. Run `npm run build` first to also test that the backend serves the frontend.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the build, the tests and a Docker image build on every pull request and every push to `main`.
+When you change an order rule, add a test for it.
 
 ## Roles
 
@@ -114,6 +129,53 @@ Everything except `/auth/login` and `/auth/logout` needs a logged-in session coo
 - Rate limiting: failed logins 10 / 15 min per IP; 600 requests and 200 changes / 15 min **per user** (so staff sharing one Wi-Fi don't share a limit). Set `TRUST_PROXY` when deployed behind a proxy.
 - Mongoose `sanitizeFilter` against NoSQL operator injection; errors never leak internals.
 - Environment variables are validated at startup.
+
+## Deploy
+
+The backend serves the built frontend itself, so the app and the API live on **one address**.
+That matters: the login cookie is `SameSite=Lax`, and browsers drop it when the page and the API are on different sites.
+
+### Option A: one Node host (Render, Railway, a VPS ...)
+
+1. Create a MongoDB database (e.g. MongoDB Atlas free tier) and copy its connection string.
+2. Build command: `npm run install:all && npm run build`. Start command: `npm start`.
+3. Environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `NODE_ENV` | `production` (turns on the HTTPS-only cookie and turns off the seed script) |
+   | `MONGODB_URI` | your Atlas / MongoDB connection string |
+   | `CORS_ORIGIN` | the app's public address, e.g. `https://washmeneyney.onrender.com` |
+   | `TRUST_PROXY` | `1` on Render / Railway / Heroku / behind Nginx (one proxy in front); `0` when nothing is in front |
+   | `APP_TIMEZONE` | `Asia/Manila` (default) |
+   | `SESSION_DAYS` | how long a login lasts, default `7` |
+   | `PORT` | usually set by the host; default `4000` |
+
+   Leave `VITE_API_URL` unset.
+4. Open a shell on the host once and create the owner: `npm run create-user -- --username <name> --role owner`.
+5. Upgrading a database that has old Washing/Drying/Folding orders? Run `npm run migrate-statuses` once.
+
+### Option B: Docker
+
+```bash
+docker build -t wash-me-ney-ney .
+docker run -p 4000:4000 -e MONGODB_URI="mongodb+srv://..." -e CORS_ORIGIN=https://your-shop.example -e TRUST_PROXY=1 wash-me-ney-ney
+```
+
+The image runs compiled JavaScript, so inside the container the scripts are:
+
+```bash
+node backend/dist/scripts/createUser.js --username <name> --role owner
+node backend/dist/scripts/migrateStatuses.js
+```
+
+### Frontend and API on different sites (not recommended)
+
+If the frontend must be hosted separately (e.g. Vercel/Netlify), make the host forward `/api/*` to the API
+(a rewrite/proxy rule) so the browser still sees one site. Only if that is impossible, build the frontend with
+`VITE_API_URL=https://your-api.example/api` and put both on subdomains of one domain you own
+(`app.example.com` + `api.example.com` count as the same site); two unrelated domains like `*.vercel.app` and
+`*.onrender.com` will not keep anyone logged in.
 
 ## Limitations
 

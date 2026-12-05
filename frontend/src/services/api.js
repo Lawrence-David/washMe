@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+// Same site by default: the Vite dev server proxies /api, and in production the backend serves this app.
+// Set VITE_API_URL only if the API really lives on another address (see README > Deploy).
+const BASE = import.meta.env.VITE_API_URL || '/api';
 
 // Called when the server says the login is gone (expired, logged out elsewhere, account turned off)
 let onUnauthorized = () => {};
