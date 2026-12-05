@@ -28,7 +28,8 @@ export function paymentChangeError(from: Payment, to: Payment, nextStatus: Statu
     return null;
   }
   if (from === 'Refunded') return role === 'owner' ? null : 'Only the owner can change a refunded order.';
-  if (from === 'Paid' && to === 'Unpaid') return role === 'owner' ? null : 'Only the owner can mark a paid order as unpaid.';
+  if (from === 'Paid' && to === 'Unpaid')
+    return role === 'owner' ? null : 'Only the owner can mark a paid order as unpaid.';
   return null;
 }
 

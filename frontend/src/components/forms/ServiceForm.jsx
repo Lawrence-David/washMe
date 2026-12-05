@@ -30,11 +30,25 @@ export default function ServiceForm({ item, onSaved, onClose }) {
 
   return (
     <form onSubmit={save} className="modalform">
-      <Field label="Service name *"><input required autoFocus value={form.name} onChange={set('name')} placeholder="Wash & Fold" /></Field>
-      <Field label="Price per kg (₱) *"><input type="number" min="0" step="0.01" required value={form.price} onChange={set('price')} /></Field>
-      <Field label="Description"><input value={form.detail} onChange={set('detail')} placeholder="What does this service include?" /></Field>
-      {item && <p className="hint">Changing the price only affects new orders. Existing orders keep the price they were made with.</p>}
-      {error && <p className="warning" role="alert">{error}</p>}
+      <Field label="Service name *">
+        <input required autoFocus value={form.name} onChange={set('name')} placeholder="Wash & Fold" />
+      </Field>
+      <Field label="Price per kg (₱) *">
+        <input type="number" min="0" step="0.01" required value={form.price} onChange={set('price')} />
+      </Field>
+      <Field label="Description">
+        <input value={form.detail} onChange={set('detail')} placeholder="What does this service include?" />
+      </Field>
+      {item && (
+        <p className="hint">
+          Changing the price only affects new orders. Existing orders keep the price they were made with.
+        </p>
+      )}
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
+      )}
       <FormFooter onClose={onClose} saving={saving} label={item ? 'Save changes' : 'Create service'} />
     </form>
   );

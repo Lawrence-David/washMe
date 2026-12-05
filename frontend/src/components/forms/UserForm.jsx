@@ -15,14 +15,16 @@ export default function UserForm({ item, me, onSaved, onClose }) {
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const set = (key) => (e) =>
+    setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function save(e) {
     e.preventDefault();
     setError('');
     const name = form.name.trim();
     if (!name) return setError('Enter a name.');
-    if ((!item || form.password) && form.password.length < 8) return setError('The password must be at least 8 characters.');
+    if ((!item || form.password) && form.password.length < 8)
+      return setError('The password must be at least 8 characters.');
 
     let body;
     if (!item) {
@@ -49,7 +51,9 @@ export default function UserForm({ item, me, onSaved, onClose }) {
 
   return (
     <form onSubmit={save} className="modalform">
-      <Field label="Full name *"><input required autoFocus value={form.name} onChange={set('name')} placeholder="Ana Cruz" /></Field>
+      <Field label="Full name *">
+        <input required autoFocus value={form.name} onChange={set('name')} placeholder="Ana Cruz" />
+      </Field>
       <Field label="Username *">
         <input
           required
@@ -83,10 +87,22 @@ export default function UserForm({ item, me, onSaved, onClose }) {
         {isSelf && ' You cannot change your own role or turn off your own account.'}
       </p>
       <Field label={item ? 'New password (leave empty to keep the current one)' : 'Password *'}>
-        <input type="password" autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="At least 8 characters" />
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={set('password')}
+          placeholder="At least 8 characters"
+        />
       </Field>
-      {item && !isSelf && form.password && <p className="hint">They will be logged out and must use the new password.</p>}
-      {error && <p className="warning" role="alert">{error}</p>}
+      {item && !isSelf && form.password && (
+        <p className="hint">They will be logged out and must use the new password.</p>
+      )}
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
+      )}
       <FormFooter onClose={onClose} saving={saving} label={item ? 'Save changes' : 'Create account'} />
     </form>
   );

@@ -45,7 +45,19 @@ function App() {
       />
     );
   }
-  return <Workspace key={user.id} user={user} onLogout={logout} onUserChanged={() => api.me().then(setUser).catch(() => {})} />;
+  return (
+    <Workspace
+      key={user.id}
+      user={user}
+      onLogout={logout}
+      onUserChanged={() =>
+        api
+          .me()
+          .then(setUser)
+          .catch(() => {})
+      }
+    />
+  );
 }
 
 export default App;

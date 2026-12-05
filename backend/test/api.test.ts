@@ -182,7 +182,12 @@ describe('order rules', () => {
     await staff.put(`/api/orders/${id}`, { status: 'Ready', payment: 'Paid' });
     const order = await staff.get(`/api/orders/${id}`);
     const actions = order.body.history.map((h: any) => `${h.action}:${h.from}->${h.to}`);
-    assert.deepEqual(actions, ['created:->Pending', 'weight:2 kg->4 kg', 'status:Pending->Ready', 'payment:Unpaid->Paid']);
+    assert.deepEqual(actions, [
+      'created:->Pending',
+      'weight:2 kg->4 kg',
+      'status:Pending->Ready',
+      'payment:Unpaid->Paid',
+    ]);
   });
 
   it('paid orders cannot be deleted, and deleted order codes are never reused', async () => {

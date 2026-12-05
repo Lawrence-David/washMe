@@ -27,7 +27,13 @@ export default function UserMenu({ user, onChangePassword, onLogout }) {
 
   return (
     <div className="usermenu" ref={ref}>
-      <button type="button" className="usermenubtn" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
+      <button
+        type="button"
+        className="usermenubtn"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
         <span className="avatar">{initials(user.name)}</span>
         <span className="usermeta">
           <b>{user.name}</b>
@@ -41,8 +47,12 @@ export default function UserMenu({ user, onChangePassword, onLogout }) {
             <b>{user.name}</b>
             <small>@{user.username}</small>
           </div>
-          <button type="button" role="menuitem" onClick={pick(onChangePassword)}><KeyRound size={16} /> Change password</button>
-          <button type="button" role="menuitem" className="danger" onClick={pick(onLogout)}><LogOut size={16} /> Log out</button>
+          <button type="button" role="menuitem" onClick={pick(onChangePassword)}>
+            <KeyRound size={16} /> Change password
+          </button>
+          <button type="button" role="menuitem" className="danger" onClick={pick(onLogout)}>
+            <LogOut size={16} /> Log out
+          </button>
         </div>
       )}
     </div>

@@ -14,7 +14,9 @@ connectDB()
     }
     const legacy = await Order.countDocuments({ status: mongoose.trusted({ $in: [...LEGACY_STATUSES] }) });
     if (legacy) {
-      console.warn(`${legacy} order(s) still use Washing/Drying/Folding and can't be saved until migrated. Run: npm run migrate-statuses`);
+      console.warn(
+        `${legacy} order(s) still use Washing/Drying/Folding and can't be saved until migrated. Run: npm run migrate-statuses`,
+      );
     }
     app.listen(env.PORT, () => console.log(`API running on http://localhost:${env.PORT}`));
   })

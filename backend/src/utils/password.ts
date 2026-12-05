@@ -8,8 +8,8 @@ const COST = 16384;
 function derive(password: string, salt: Buffer, cost: number): Promise<Buffer> {
   return new Promise((resolve, reject) =>
     scrypt(password, salt, KEYLEN, { N: cost, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (err, key) =>
-      err ? reject(err) : resolve(key)
-    )
+      err ? reject(err) : resolve(key),
+    ),
   );
 }
 

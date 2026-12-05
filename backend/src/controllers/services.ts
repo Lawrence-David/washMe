@@ -21,7 +21,7 @@ export const updateService = async (req: Request, res: Response) => {
   const service = await Service.findByIdAndUpdate(
     req.params.id,
     { name, price, detail },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   );
   if (!service) return res.status(404).json({ error: 'Not found' });
   res.json(service);

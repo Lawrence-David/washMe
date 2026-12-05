@@ -25,19 +25,41 @@ export default function OrderForm({ order, ...rest }) {
   }, [order]);
 
   if (!order) return <OrderFormBody order={null} {...rest} />;
-  if (error) return <div className="modalform"><p className="warning">{error}</p></div>;
-  if (!full) return <div className="modalform"><p className="hint">Loading order...</p></div>;
+  if (error)
+    return (
+      <div className="modalform">
+        <p className="warning">{error}</p>
+      </div>
+    );
+  if (!full)
+    return (
+      <div className="modalform">
+        <p className="hint">Loading order...</p>
+      </div>
+    );
   return <OrderFormBody order={full} {...rest} />;
 }
 
-const HISTORY_LABELS = { status: 'Status', payment: 'Payment', weight: 'Weight', service: 'Service', customer: 'Customer' };
+const HISTORY_LABELS = {
+  status: 'Status',
+  payment: 'Payment',
+  weight: 'Weight',
+  service: 'Service',
+  customer: 'Customer',
+};
 
 function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
   const editing = Boolean(order);
   const [form, setForm] = useState(
     editing
-      ? { customerId: order.customerId, serviceId: order.serviceId, weight: String(order.weight), status: order.status, payment: order.payment }
-      : { customerId: '', serviceId: '', weight: '1', status: 'Pending', payment: 'Unpaid' }
+      ? {
+          customerId: order.customerId,
+          serviceId: order.serviceId,
+          weight: String(order.weight),
+          status: order.status,
+          payment: order.payment,
+        }
+      : { customerId: '', serviceId: '', weight: '1', status: 'Pending', payment: 'Unpaid' },
   );
   const [refundChoice, setRefundChoice] = useState(''); // '' | 'Refunded' | 'Paid'
   const [error, setError] = useState('');
@@ -47,19 +69,20 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
   const statusChoices = editing ? statusOptions(order.status, role) : ['Pending'];
   const paymentChoices = editing ? paymentOptions(order.payment, form.status, role) : ['Unpaid', 'Paid'];
   // Cancelling a paid order: someone has to decide what happens to the money
-  const decidingRefund = editing && order.payment === 'Paid' && order.status !== 'Cancelled' && form.status === 'Cancelled';
+  const decidingRefund =
+    editing && order.payment === 'Paid' && order.status !== 'Cancelled' && form.status === 'Cancelled';
   const nextPayment = decidingRefund ? refundChoice || 'Paid' : form.payment;
   const ruleProblem = finalStateError({ status: form.status, payment: nextPayment });
 
   const service = services.find((s) => s.id === form.serviceId);
   const keepsOldPrice = editing && form.serviceId === order.serviceId;
-  const pricePerKg = keepsOldPrice ? order.price : service?.price ?? 0;
+  const pricePerKg = keepsOldPrice ? order.price : (service?.price ?? 0);
   const total = Number(form.weight || 0) * pricePerKg;
 
   function changeStatus(status) {
     // If the current payment choice isn't valid for the new status, go back to the saved one
     const allowed = paymentOptions(order?.payment ?? 'Unpaid', status, role);
-    setForm({ ...form, status, payment: allowed.includes(form.payment) ? form.payment : order?.payment ?? 'Unpaid' });
+    setForm({ ...form, status, payment: allowed.includes(form.payment) ? form.payment : (order?.payment ?? 'Unpaid') });
     setRefundChoice('');
   }
 
@@ -68,7 +91,8 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
     setError('');
     const weight = Number(form.weight);
     if (!form.customerId || !form.serviceId) return setError('Choose a customer and a service.');
-    if (!Number.isFinite(weight) || weight < 0.1 || weight > 1000) return setError('Weight must be between 0.1 and 1000 kg.');
+    if (!Number.isFinite(weight) || weight < 0.1 || weight > 1000)
+      return setError('Weight must be between 0.1 and 1000 kg.');
     if (decidingRefund && !refundChoice) return setError('Choose whether to refund the customer or keep the payment.');
     if (ruleProblem) return setError(ruleProblem);
 
@@ -105,8 +129,9 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
         <p className="lockednote">
           <Lock size={15} />
           <span>
-            This order is {order.payment !== 'Unpaid' ? order.payment.toLowerCase() : order.status.toLowerCase()}, so its customer,
-            service and weight are locked.{role === 'owner' && ' To correct them, set Payment back to Unpaid first.'}
+            This order is {order.payment !== 'Unpaid' ? order.payment.toLowerCase() : order.status.toLowerCase()}, so
+            its customer, service and weight are locked.
+            {role === 'owner' && ' To correct them, set Payment back to Unpaid first.'}
           </span>
         </p>
       )}
@@ -114,7 +139,11 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
       <Field label="Customer *">
         <select required value={form.customerId} onChange={set('customerId')} disabled={locked}>
           <option value="">Select customer</option>
-          {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {customers.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </select>
       </Field>
       <Field label="Service *">
@@ -123,27 +152,44 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
           {services.map((s) =>
             editing && s.id === order.serviceId && s.price !== order.price ? (
               // The order keeps the price it was made with, even if the price list changed since
-              <option key={s.id} value={s.id}>{s.name} — {peso(order.price)}/kg (price when ordered)</option>
+              <option key={s.id} value={s.id}>
+                {s.name} — {peso(order.price)}/kg (price when ordered)
+              </option>
             ) : (
-              <option key={s.id} value={s.id}>{s.name} — {peso(s.price)}/kg</option>
-            )
+              <option key={s.id} value={s.id}>
+                {s.name} — {peso(s.price)}/kg
+              </option>
+            ),
           )}
         </select>
       </Field>
       <Field label="Weight (kg) *">
-        <input required type="number" min="0.1" max="1000" step="0.1" value={form.weight} onChange={set('weight')} disabled={locked} />
+        <input
+          required
+          type="number"
+          min="0.1"
+          max="1000"
+          step="0.1"
+          value={form.weight}
+          onChange={set('weight')}
+          disabled={locked}
+        />
       </Field>
 
       <div className="formrow">
         <Field label="Order status">
           <select value={form.status} onChange={(e) => changeStatus(e.target.value)} disabled={!editing}>
-            {statusChoices.map((s) => <option key={s}>{s}</option>)}
+            {statusChoices.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
           </select>
         </Field>
         {!decidingRefund && (
           <Field label="Payment">
             <select value={form.payment} onChange={set('payment')} disabled={paymentChoices.length < 2}>
-              {paymentChoices.map((p) => <option key={p}>{p}</option>)}
+              {paymentChoices.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
             </select>
           </Field>
         )}
@@ -154,12 +200,28 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
         <fieldset className="choice">
           <legend>This order was paid. What happens to the {peso(order.weight * order.price)}?</legend>
           <label className={refundChoice === 'Refunded' ? 'picked' : ''}>
-            <input type="radio" name="refund" checked={refundChoice === 'Refunded'} onChange={() => setRefundChoice('Refunded')} />
-            <span><b>Refund the customer</b><small>Not counted in the paid total</small></span>
+            <input
+              type="radio"
+              name="refund"
+              checked={refundChoice === 'Refunded'}
+              onChange={() => setRefundChoice('Refunded')}
+            />
+            <span>
+              <b>Refund the customer</b>
+              <small>Not counted in the paid total</small>
+            </span>
           </label>
           <label className={refundChoice === 'Paid' ? 'picked' : ''}>
-            <input type="radio" name="refund" checked={refundChoice === 'Paid'} onChange={() => setRefundChoice('Paid')} />
-            <span><b>Keep the payment</b><small>Still counted in the paid total</small></span>
+            <input
+              type="radio"
+              name="refund"
+              checked={refundChoice === 'Paid'}
+              onChange={() => setRefundChoice('Paid')}
+            />
+            <span>
+              <b>Keep the payment</b>
+              <small>Still counted in the paid total</small>
+            </span>
           </label>
         </fieldset>
       )}
@@ -167,11 +229,22 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
       {ruleProblem && !decidingRefund && <p className="warning">{ruleProblem}</p>}
 
       <div className="pricepreview">
-        <span>{keepsOldPrice ? 'Order total' : 'Estimated total'}<small>{form.weight || 0} kg × {peso(pricePerKg)}</small></span>
+        <span>
+          {keepsOldPrice ? 'Order total' : 'Estimated total'}
+          <small>
+            {form.weight || 0} kg × {peso(pricePerKg)}
+          </small>
+        </span>
         <strong>{peso(total)}</strong>
       </div>
-      {(customers.length === 0 || services.length === 0) && <p className="warning">Create a customer and service before adding an order.</p>}
-      {error && <p className="warning" role="alert">{error}</p>}
+      {(customers.length === 0 || services.length === 0) && (
+        <p className="warning">Create a customer and service before adding an order.</p>
+      )}
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
+      )}
 
       <FormFooter
         onClose={onClose}
@@ -186,9 +259,13 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
           <ol>
             {[...order.history].reverse().map((h, i) => (
               <li key={i}>
-                <span className="historywhen">{dateTime(h.at)} · {h.byName}</span>
+                <span className="historywhen">
+                  {dateTime(h.at)} · {h.byName}
+                </span>
                 <span>
-                  {h.action === 'created' ? 'Created the order' : `${HISTORY_LABELS[h.action] ?? h.action}: ${h.from} → ${h.to}`}
+                  {h.action === 'created'
+                    ? 'Created the order'
+                    : `${HISTORY_LABELS[h.action] ?? h.action}: ${h.from} → ${h.to}`}
                 </span>
               </li>
             ))}

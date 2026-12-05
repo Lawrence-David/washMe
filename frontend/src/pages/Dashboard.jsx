@@ -18,33 +18,61 @@ export default function Dashboard(props) {
           <p className="eyebrow">YOUR LAUNDRY, SIMPLIFIED ✨</p>
           <h1>Hey {firstName}, welcome back!</h1>
           <p>Here's what's happening at Wash Me Ney Ney today.</p>
-          <button className="primary light" onClick={() => open('order')}><Plus size={17} /> New laundry order</button>
+          <button className="primary light" onClick={() => open('order')}>
+            <Plus size={17} /> New laundry order
+          </button>
         </div>
         <div className="welcomeart brand-hero">
           <img src="/brand/wash-me-ney-ney-logo.png" alt="Wash Me Ney Ney washing machine brand logo" />
         </div>
       </section>
 
-      {stats.error && <div className="note"><span><b>Couldn't load totals:</b> {stats.error}</span></div>}
+      {stats.error && (
+        <div className="note">
+          <span>
+            <b>Couldn't load totals:</b> {stats.error}
+          </span>
+        </div>
+      )}
 
       <div className="stats">
         <div className="stat">
-          <div className="stathead"><span>Total Orders</span><span className="staticon blue"><ShoppingBag size={19} /></span></div>
+          <div className="stathead">
+            <span>Total Orders</span>
+            <span className="staticon blue">
+              <ShoppingBag size={19} />
+            </span>
+          </div>
           <strong>{stats.data ? s.total : '–'}</strong>
           <small>All-time orders</small>
         </div>
         <div className="stat">
-          <div className="stathead"><span>In Progress</span><span className="staticon yellow"><Clock3 size={19} /></span></div>
+          <div className="stathead">
+            <span>In Progress</span>
+            <span className="staticon yellow">
+              <Clock3 size={19} />
+            </span>
+          </div>
           <strong>{stats.data ? s.active : '–'}</strong>
           <small>{s.readyUnpaid ? `${s.readyUnpaid} ready but not paid yet` : 'Orders needing attention'}</small>
         </div>
         <div className="stat">
-          <div className="stathead"><span>Completed</span><span className="staticon green"><CheckCircle2 size={19} /></span></div>
+          <div className="stathead">
+            <span>Completed</span>
+            <span className="staticon green">
+              <CheckCircle2 size={19} />
+            </span>
+          </div>
           <strong>{stats.data ? s.completed : '–'}</strong>
           <small>Paid and picked up</small>
         </div>
         <div className="stat">
-          <div className="stathead"><span>Paid Orders Total</span><span className="staticon purple"><ArrowUpRight size={19} /></span></div>
+          <div className="stathead">
+            <span>Paid Orders Total</span>
+            <span className="staticon purple">
+              <ArrowUpRight size={19} />
+            </span>
+          </div>
           <strong className="money">{stats.data ? peso(s.revenue) : '–'}</strong>
           <small>Payments kept (refunds excluded)</small>
         </div>
@@ -56,7 +84,9 @@ export default function Dashboard(props) {
             <h2>Recent Orders</h2>
             <p>Keep an eye on your latest laundry requests.</p>
           </div>
-          <button className="secondary" onClick={() => navigate('orders')}>View all orders <ArrowUpRight size={16} /></button>
+          <button className="secondary" onClick={() => navigate('orders')}>
+            View all orders <ArrowUpRight size={16} />
+          </button>
         </div>
         <OrderTable
           {...props}

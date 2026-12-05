@@ -9,6 +9,6 @@ export const Customer = model(
       phone: { type: String, trim: true, default: '', maxlength: 30 },
       email: { type: String, trim: true, default: '', maxlength: 254 },
     },
-    schemaOptions
-  )
+    schemaOptions,
+  ),
 );

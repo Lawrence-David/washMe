@@ -34,5 +34,7 @@ if (!parsed.success) {
 export const env = {
   ...parsed.data,
   isProduction: parsed.data.NODE_ENV === 'production',
-  corsOrigins: parsed.data.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean),
+  corsOrigins: parsed.data.CORS_ORIGIN.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
 };

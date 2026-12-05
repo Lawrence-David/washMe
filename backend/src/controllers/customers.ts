@@ -28,7 +28,7 @@ export const updateCustomer = async (req: Request, res: Response) => {
   const customer = await Customer.findByIdAndUpdate(
     req.params.id,
     { name, phone, email },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   );
   if (!customer) return res.status(404).json({ error: 'Not found' });
   res.json(customer);

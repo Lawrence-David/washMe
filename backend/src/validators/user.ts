@@ -10,10 +10,7 @@ export const username = z
   .max(40)
   .regex(/^[a-z0-9._-]+$/, 'Username may only use letters, numbers, dots, dashes and underscores');
 
-export const password = z
-  .string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(200, 'Password is too long');
+export const password = z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long');
 
 export const loginBody = z
   .object({

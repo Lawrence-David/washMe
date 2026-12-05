@@ -19,7 +19,12 @@ const PAGE_INFO = {
   orders: { text: 'Track, organize and update laundry orders.', add: 'Order', modal: 'order' },
   customers: { text: 'Keep your customers close and their details handy.', add: 'Customer', modal: 'customer' },
   services: { text: 'Manage your laundry packages and pricing.', add: 'Service', modal: 'service', ownerOnly: true },
-  staff: { text: 'Give each person their own login. Turn accounts off when someone leaves.', add: 'Staff', modal: 'user', ownerOnly: true },
+  staff: {
+    text: 'Give each person their own login. Turn accounts off when someone leaves.',
+    add: 'Staff',
+    modal: 'user',
+    ownerOnly: true,
+  },
 };
 
 const MODAL_TITLES = {
@@ -101,7 +106,19 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
     setMobileNav(false);
   }
 
-  const shared = { user, isOwner, customers, services, customerName, serviceName, version, open, remove, navigate, listsLoading };
+  const shared = {
+    user,
+    isOwner,
+    customers,
+    services,
+    customerName,
+    serviceName,
+    version,
+    open,
+    remove,
+    navigate,
+    listsLoading,
+  };
   const info = PAGE_INFO[page];
   const current = nav.find((n) => n.id === page);
 
@@ -111,14 +128,22 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
         <div className="brand">
           <img className="brandlogo" src="/brand/wash-me-ney-ney-logo.png" alt="Wash Me Ney Ney logo" />
           <div>
-            <strong>wash me<br />ney ney<span className="branddot">.</span></strong>
+            <strong>
+              wash me
+              <br />
+              ney ney<span className="branddot">.</span>
+            </strong>
             <small>LAUNDRY MANAGEMENT</small>
           </div>
         </div>
         <p className="navlabel">WORKSPACE</p>
         <nav>
           {nav.map((n) => (
-            <button key={n.id} className={'navitem ' + (page === n.id ? 'selected' : '')} onClick={() => navigate(n.id)}>
+            <button
+              key={n.id}
+              className={'navitem ' + (page === n.id ? 'selected' : '')}
+              onClick={() => navigate(n.id)}
+            >
               <n.icon size={19} />
               {n.label}
               {page === n.id && <span className="navdot" />}
@@ -137,8 +162,12 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
 
       <main className="main">
         <header className="topbar">
-          <button className="iconbtn mobilemenu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={21} /></button>
-          <div className="breadcrumb">Workspace <span>/</span> <b>{current?.label}</b></div>
+          <button className="iconbtn mobilemenu" onClick={() => setMobileNav(true)} aria-label="Open menu">
+            <Menu size={21} />
+          </button>
+          <div className="breadcrumb">
+            Workspace <span>/</span> <b>{current?.label}</b>
+          </div>
           <div className="topright">
             <UserMenu user={user} onChangePassword={() => open('password')} onLogout={onLogout} />
           </div>
@@ -147,7 +176,12 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
         <div className="content">
           {loadError && (
             <div className="note">
-              <span><b>Couldn't load data:</b> {loadError} <button className="secondary" onClick={refresh}>Retry</button></span>
+              <span>
+                <b>Couldn't load data:</b> {loadError}{' '}
+                <button className="secondary" onClick={refresh}>
+                  Retry
+                </button>
+              </span>
             </div>
           )}
 
@@ -162,7 +196,9 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
                   <p>{info.text}</p>
                 </div>
                 {(!info.ownerOnly || isOwner) && (
-                  <button className="primary" onClick={() => open(info.modal)}><Plus size={17} /> Add {info.add}</button>
+                  <button className="primary" onClick={() => open(info.modal)}>
+                    <Plus size={17} /> Add {info.add}
+                  </button>
                 )}
               </section>
               {page === 'orders' && <Orders {...shared} />}
@@ -179,7 +215,14 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
       {modal && (
         <Modal title={MODAL_TITLES[modal.type](modal.item)} onClose={close}>
           {modal.type === 'order' && (
-            <OrderForm order={modal.item} customers={customers} services={services} role={user.role} onSaved={saved} onClose={close} />
+            <OrderForm
+              order={modal.item}
+              customers={customers}
+              services={services}
+              role={user.role}
+              onSaved={saved}
+              onClose={close}
+            />
           )}
           {modal.type === 'customer' && <CustomerForm item={modal.item} onSaved={saved} onClose={close} />}
           {modal.type === 'service' && <ServiceForm item={modal.item} onSaved={saved} onClose={close} />}

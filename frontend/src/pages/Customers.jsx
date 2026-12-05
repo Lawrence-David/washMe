@@ -13,13 +13,24 @@ export default function Customers({ customers, listsLoading, isOwner, open, remo
       <div className="listtoolbar">
         <div className="search">
           <Search size={18} />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customers..." aria-label="Search customers" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search customers..."
+            aria-label="Search customers"
+          />
         </div>
       </div>
       <div className="tablewrap">
         <table>
           <thead>
-            <tr><th>Customer name</th><th>Phone number</th><th>Email</th><th>Orders</th><th>Actions</th></tr>
+            <tr>
+              <th>Customer name</th>
+              <th>Phone number</th>
+              <th>Email</th>
+              <th>Orders</th>
+              <th>Actions</th>
+            </tr>
           </thead>
           <tbody>
             {visible.map((c) => (
@@ -45,9 +56,13 @@ export default function Customers({ customers, listsLoading, isOwner, open, remo
           </tbody>
         </table>
         {listsLoading ? (
-          <div className="empty"><span>Loading customers...</span></div>
+          <div className="empty">
+            <span>Loading customers...</span>
+          </div>
         ) : (
-          visible.length === 0 && <Empty text={search ? 'No customers match your search.' : 'Add a customer to get started.'} />
+          visible.length === 0 && (
+            <Empty text={search ? 'No customers match your search.' : 'Add a customer to get started.'} />
+          )
         )}
       </div>
     </section>

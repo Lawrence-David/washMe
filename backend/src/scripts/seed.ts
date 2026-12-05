@@ -41,7 +41,9 @@ async function seed() {
   const owner = await seedUser('OWNER', 'owner');
   await seedUser('STAFF', 'staff');
   if (!owner && !(await User.exists({ role: 'owner' }))) {
-    console.log('No owner login yet: set SEED_OWNER_USERNAME / SEED_OWNER_PASSWORD in .env, or run "npm run create-user".');
+    console.log(
+      'No owner login yet: set SEED_OWNER_USERNAME / SEED_OWNER_PASSWORD in .env, or run "npm run create-user".',
+    );
   }
 
   if (process.argv.includes('--reset')) {
@@ -51,7 +53,10 @@ async function seed() {
       Order.deleteMany({}),
       Counter.deleteMany({ _id: 'order' }),
     ]);
-  } else if ((await Customer.countDocuments()) + (await Service.countDocuments()) + (await Order.countDocuments()) > 0) {
+  } else if (
+    (await Customer.countDocuments()) + (await Service.countDocuments()) + (await Order.countDocuments()) >
+    0
+  ) {
     console.log('Database already has data. Use "npm run seed -- --reset" to replace it.');
     return;
   }
@@ -103,7 +108,7 @@ async function seed() {
           ...(payment === 'Paid' ? [{ at, byName, action: 'payment', from: 'Unpaid', to: 'Paid' }] : []),
         ],
       };
-    })
+    }),
   );
   await Counter.updateOne({ _id: 'order' }, { $set: { seq: 1000 + rows.length } }, { upsert: true });
 

@@ -24,7 +24,7 @@ async function main() {
         {
           $set: { status: 'In Progress' },
           $push: { history: { at, byName: 'Status update', action: 'status', from: old, to: 'In Progress' } },
-        }
+        },
       );
     }
   }
