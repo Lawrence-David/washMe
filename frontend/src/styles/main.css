@@ -96,3 +96,11 @@ tr.inactive td{opacity:.55}.you{font-weight:600;color:#98a3b4}
 .toastclose{border:0;background:none;font-size:18px;line-height:1;color:#8d98aa;padding:2px 4px;cursor:pointer}
 @keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+/* Orders page tabs */
+.ordertabs{display:flex;gap:4px;padding:10px 14px 0;border-bottom:1px solid #ede6df;overflow-x:auto}
+.ordertab{border:0;background:none;padding:11px 14px 12px;font-size:12px;font-weight:800;color:#8794a6;display:inline-flex;align-items:center;gap:8px;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.ordertab:hover{color:#53668b}
+.ordertab.selected{color:#45546e;border-bottom-color:var(--brand-peach)}
+.ordertab:focus-visible{outline:2px solid var(--brand-slate);outline-offset:-2px;border-radius:6px}
+.tabcount{min-width:22px;padding:2px 7px;border-radius:999px;background:#f3eee9;color:#7a8698;font-size:11px;text-align:center}
+.ordertab.selected .tabcount{background:#fbe9dc;color:#b8693a}

@@ -34,7 +34,12 @@ export const orderListQuery = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
-    status: z.enum(STATUSES).optional(),
+    // One status or several separated by commas, e.g. status=Pending,In%20Progress,Ready
+    status: z
+      .string()
+      .transform((s) => s.split(',').map((x) => x.trim()))
+      .pipe(z.array(z.enum(STATUSES)).min(1))
+      .optional(),
     q: z.string().trim().max(100).optional(), // matches order code, customer name or service name
     customerId: objectId.optional(),
     from: day.optional(),

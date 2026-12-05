@@ -115,6 +115,7 @@ Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/con
 - Status moves forward: Pending → In Progress → Ready → Completed (plus Cancelled). Steps may be skipped, never reversed by staff.
 - Upgrading a database from the old statuses (Washing / Drying / Folding)? Run `npm run migrate-statuses` once (see below).
 - **Completed** requires **Paid**. Completed and Cancelled are final for staff; only the owner reopens.
+- The Orders page has tabs: **Active** (Pending, In Progress, Ready), **Completed & Paid**, **Cancelled** and **All**. A completed or cancelled order leaves Active and moves to its tab; reopening it brings it back. The dashboard lists active orders only.
 - Cancelling a **paid** order needs a decision: **Refunded** (removed from the paid total) or keep **Paid**.
 - Once an order is paid or closed, its customer, service and weight are locked.
 - Every change is logged in the order's activity history (who, what, when).
@@ -132,7 +133,7 @@ Everything except `/auth/login` and `/auth/logout` needs a logged-in session coo
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `PUT /auth/password` |
 | customers | `GET /customers?page&limit&q` (paged, A-Z, `q` matches name/phone/email, each with `orderCount`), `POST /customers`, `GET/PUT/DELETE /customers/:id` |
 | services | `GET/POST /services`, `GET/PUT/DELETE /services/:id` |
-| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` (orders include `customerName` / `serviceName`) |
+| orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged; `status` may list several, comma-separated), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` (orders include `customerName` / `serviceName`) |
 | users | `GET/POST /users`, `PUT /users/:id` (owner only) |
 
 ## Backend security & validation

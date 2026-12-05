@@ -121,9 +121,8 @@ function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
 
     setSaving(true);
     try {
-      if (editing) await api.update('orders', order.id, body);
-      else await api.create('orders', body);
-      onSaved();
+      const result = editing ? await api.update('orders', order.id, body) : await api.create('orders', body);
+      onSaved(result, order); // the saved order and how it was before (null when new)
     } catch (err) {
       setError(err.message);
       setStale(err.code === 'ORDER_CHANGED');
