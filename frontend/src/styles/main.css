@@ -760,6 +760,32 @@ tr.clickrow:hover .rowlink {
   background: #eaeaf2;
   color: #66599a;
 }
+/* Status / Payment dropdowns in the order lists: a badge with an arrow. The colours come from the
+   badge-* class; `select.` makes the arrow image win over the badge's background shorthand. */
+select.cellselect {
+  appearance: none;
+  padding: 5px 26px 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%235f6b84' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+select.cellselect:hover:not(:disabled) {
+  border-color: currentColor;
+}
+select.cellselect:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+select.cellselect option {
+  background: #fff;
+  color: var(--ink);
+}
 
 .empty {
   display: flex;
@@ -1633,6 +1659,11 @@ tr.clickrow:hover .rowlink {
   /* Cards instead of a sideways-scrolling table */
   .tablewrap {
     overflow: visible;
+  }
+  /* Bigger status / payment dropdowns for thumbs */
+  select.cellselect {
+    padding: 8px 30px 8px 12px;
+    font-size: 12px;
   }
   .tablewrap table,
   .tablewrap tbody,

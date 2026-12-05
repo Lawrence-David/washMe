@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Menu, Plus, Sparkles } from 'lucide-react';
 import { api } from './services/api.js';
 import { NAV, REFRESH_MS, tabForStatus } from './constants';
+import { needsConfirm } from './constants/orderSteps.js';
+import { peso } from './utils/format.js';
 import Modal from './components/Modal.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import Toast from './components/Toast.jsx';
@@ -112,6 +114,77 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
     });
   }
 
+  // ---- Status / Payment dropdowns in the order lists ----
+  // rowSave = { id, from, change, done }: the change shows on its row while it saves, until the
+  // reloaded list has a newer version of the order (from = its updatedAt before the change).
+  const [rowSave, setRowSave] = useState(null);
+
+  async function saveRowChange(order, change) {
+    setRowSave({ id: order.id, from: order.updatedAt, change, done: false });
+    try {
+      // version: refused (409) if someone else changed the order since this list was loaded
+      const result = await api.update('orders', order.id, { ...change, version: order.updatedAt });
+      setRowSave((s) => (s?.id === order.id ? { ...s, done: true } : s));
+      refresh();
+      const movedTo = tabForStatus(result.status) !== tabForStatus(order.status) && tabForStatus(result.status);
+      if (movedTo) notify(`Order ${result.code} is ${result.status.toLowerCase()}. Moved to ${movedTo.label}.`);
+      else notify(`Order ${result.code}: ${change.payment ? `marked ${result.payment.toLowerCase()}` : result.status}`);
+    } catch (err) {
+      setRowSave(null);
+      refresh(); // the list reloads, so a "changed by someone else" row shows their change
+      if (err.code === 'ORDER_CHANGED')
+        throw new Error(`Someone else just changed ${order.code}, so nothing was saved. The list now shows it.`);
+      throw err;
+    }
+  }
+
+  // Routine steps (In Progress, Ready) save straight away. Completed, Cancelled and Paid can't be
+  // taken back, so they ask first.
+  function changeOrder(order, change) {
+    const total = peso(order.weight * order.price);
+    const save = (extra) => saveRowChange(order, { ...change, ...extra });
+    const ask = (dialog) =>
+      setConfirming({ tone: 'primary', cancelLabel: 'Not yet', onConfirm: () => save(), ...dialog });
+
+    if (!needsConfirm(change)) {
+      save().catch((err) => notify(`Couldn't update ${order.code}: ${err.message}`, 'error'));
+    } else if (change.payment === 'Paid') {
+      ask({
+        title: `Mark ${order.code} paid?`,
+        message: `${total} received from ${order.customerName ?? 'the customer'}. A paid order can't be set back to unpaid.`,
+        confirmLabel: 'Mark paid',
+      });
+    } else if (change.status === 'Completed') {
+      ask({
+        title: `Complete ${order.code}?`,
+        message: 'It moves to Completed & Paid and can’t be reopened.',
+        confirmLabel: 'Complete order',
+      });
+    } else if (order.payment === 'Paid') {
+      // Cancelling a paid order: decide what happens to the money in the same step
+      ask({
+        title: `Cancel ${order.code}?`,
+        message: `A cancelled order can’t be reopened. This order was paid (${total}). What happens to the money?`,
+        choices: [
+          { value: 'Refunded', label: 'Refund the customer', hint: 'Not counted in the paid total' },
+          { value: 'Paid', label: 'Keep the payment', hint: 'Still counted in the paid total' },
+        ],
+        tone: 'danger',
+        confirmLabel: 'Cancel order',
+        cancelLabel: 'Keep order',
+        onConfirm: (payment) => save({ payment }),
+      });
+    } else {
+      ask({
+        title: `Cancel ${order.code}?`,
+        message: 'A cancelled order can’t be reopened.',
+        tone: 'danger',
+        confirmLabel: 'Cancel order',
+        cancelLabel: 'Keep order',
+      });
+    }
+  }
+
   function navigate(to) {
     setPage(to);
     setMobileNav(false);
@@ -137,6 +210,8 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
     remove,
     navigate,
     listsLoading,
+    changeOrder,
+    rowSave,
   };
   const info = PAGE_INFO[page];
   const current = nav.find((n) => n.id === page);
