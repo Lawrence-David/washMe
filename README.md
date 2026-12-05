@@ -121,8 +121,15 @@ Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/con
 - Every change is logged in the order's activity history (who, what, when).
 - If someone else saved an order while you had it open, your save is refused (`409 ORDER_CHANGED`) instead of overwriting their change; the form offers **Load latest**. `PUT /orders/:id` takes the `updatedAt` it was opened with as `version`.
 - Order codes come from a counter, so a deleted order's code is never reused. Paid orders can't be deleted.
+- A new customer can be added right from the order form (**New customer** next to the customer picker), so a walk-in doesn't mean leaving the order.
 - Order dates use `APP_TIMEZONE` (default Asia/Manila), not the server's time zone.
 - Each order keeps the price per kg it was created with, even if the service price changes later.
+
+## Customer rules
+
+- A phone number already used by another customer stops the save and names that customer (`409 PHONE_IN_USE`), because the same person is easily added twice. The form offers **Use {name}** or saving anyway; family members may share a phone. Send `allowSamePhone: true` to save anyway.
+- Phones are compared by their digits, so `0917 123 4567` and `09171234567` match. Numbers under 7 digits aren't checked. Editing a customer only checks a changed phone.
+- Searching customers by phone ignores spaces and dashes.
 
 ## API (all under `/api`; health check at `/health`)
 
@@ -131,7 +138,7 @@ Everything except `/auth/login` and `/auth/logout` needs a logged-in session coo
 | Resource | Routes |
 |---|---|
 | auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `PUT /auth/password` |
-| customers | `GET /customers?page&limit&q` (paged, A-Z, `q` matches name/phone/email, each with `orderCount`), `POST /customers`, `GET/PUT/DELETE /customers/:id` |
+| customers | `GET /customers?page&limit&q` (paged, A-Z, `q` matches name/phone/email, each with `orderCount`), `POST /customers` (`409 PHONE_IN_USE` unless `allowSamePhone`), `GET/PUT/DELETE /customers/:id` |
 | services | `GET/POST /services`, `GET/PUT/DELETE /services/:id` |
 | orders | `GET /orders?page&limit&status&q&customerId&from&to` (paged; `status` may list several, comma-separated), `GET /orders/stats`, `POST /orders`, `GET/PUT/DELETE /orders/:id` (orders include `customerName` / `serviceName`) |
 | users | `GET/POST /users`, `PUT /users/:id` (owner only) |

@@ -8,6 +8,8 @@ export const customerBody = z
       .regex(/^[0-9+()\s-]*$/, 'Phone may only contain digits, spaces and + ( ) -')
       .default(''),
     email: z.union([z.literal(''), z.string().trim().max(254).email('Invalid email address')]).default(''),
+    // Save even if another customer has this phone number (e.g. family members sharing one)
+    allowSamePhone: z.boolean().optional(),
   })
   .strict();
 

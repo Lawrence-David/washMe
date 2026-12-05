@@ -354,3 +354,35 @@ describe('order tabs', () => {
     assert.equal(stats.active + stats.completed + stats.cancelled, stats.total);
   });
 });
+
+describe('adding a customer whose phone number is already used', () => {
+  it('stops and names the existing customer, ignoring spaces and dashes', async () => {
+    const res = await staff.post('/api/customers', { name: 'Juan D. Cruz', phone: '0917-1234567' });
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, 'PHONE_IN_USE');
+    assert.equal(res.body.customer.name, 'Juan Dela Cruz');
+  });
+
+  it('saves anyway when asked (family members can share a phone)', async () => {
+    const res = await staff.post('/api/customers', {
+      name: 'Rosa Dela Cruz',
+      phone: '09171234567',
+      allowSamePhone: true,
+    });
+    assert.equal(res.status, 201);
+  });
+
+  it('checks edits too, but not against the customer being edited', async () => {
+    const ana = (await staff.get('/api/customers?q=ana%20reyes')).body.items[0];
+    assert.equal((await staff.put(`/api/customers/${ana.id}`, { name: ana.name, phone: '0917 123 4567' })).status, 409);
+    const juan = (await staff.get('/api/customers?q=juan')).body.items[0];
+    assert.equal((await staff.put(`/api/customers/${juan.id}`, { name: juan.name, phone: juan.phone })).status, 200);
+  });
+
+  it('ignores short numbers and finds phones typed without spaces', async () => {
+    assert.equal((await staff.post('/api/customers', { name: 'Short One', phone: '123' })).status, 201);
+    assert.equal((await staff.post('/api/customers', { name: 'Short Two', phone: '123' })).status, 201);
+    const found = await staff.get('/api/customers?q=09171234567');
+    assert.ok(found.body.items.some((c: any) => c.name === 'Juan Dela Cruz'));
+  });
+});
