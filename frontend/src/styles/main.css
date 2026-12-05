@@ -673,17 +673,40 @@ tr.inactive td {
   color: var(--muted);
 }
 /* Keep the Actions column visible when a wide table scrolls sideways */
-.tablewrap th:last-child,
-.tablewrap td:last-child {
+.tablewrap .cellactions {
   position: sticky;
   right: 0;
+  width: 1%; /* only as wide as its buttons */
 }
-.tablewrap td:last-child {
+.tablewrap td.cellactions {
   background: var(--surface);
   box-shadow: -8px 0 12px -10px #4b5c8140;
 }
-tbody tr:hover td:last-child {
+tbody tr:hover td.cellactions {
   background: #fbf7f2;
+}
+/* Rows that open the order when clicked */
+tr.clickrow {
+  cursor: pointer;
+}
+.rowlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+}
+tr.clickrow:hover .rowlink {
+  text-decoration: underline;
+}
+.visuallyhidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .customername {
   display: flex;
@@ -1660,12 +1683,14 @@ tbody tr:hover td:last-child {
     flex-direction: column;
     align-items: flex-end;
   }
-  /* First cell is the card's title, the Actions cell sits beside it */
+  /* First cell is the card's title; if the row has an Actions cell, it sits beside the title */
   .tablewrap td:first-child {
-    grid-column: 1;
     padding-bottom: 8px;
   }
-  .tablewrap td:last-child {
+  .tablewrap tr:has(.cellactions) td:first-child {
+    grid-column: 1;
+  }
+  .tablewrap td.cellactions {
     position: static;
     grid-column: 2;
     grid-row: 1;
@@ -1674,7 +1699,7 @@ tbody tr:hover td:last-child {
     background: none;
     box-shadow: none;
   }
-  tbody tr:hover td:last-child {
+  tbody tr:hover td.cellactions {
     background: none;
   }
 }
