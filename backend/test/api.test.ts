@@ -248,3 +248,72 @@ describe('one site for the app and the API', { skip: !builtFrontend && 'frontend
     assert.equal(typeof res.body, 'object');
   });
 });
+
+describe('customers list', () => {
+  it('is paged, sorted by name and searchable by name, phone or email', async () => {
+    for (const name of ['zara Lim', 'Ana Reyes', 'ben Cruz']) {
+      assert.equal(
+        (await staff.post('/api/customers', { name, email: `${name.split(' ')[0]}@mail.test` })).status,
+        201,
+      );
+    }
+    const first = await staff.get('/api/customers?limit=2');
+    assert.equal(first.status, 200);
+    assert.equal(first.body.total, 4);
+    assert.equal(first.body.pages, 2);
+    assert.deepEqual(
+      first.body.items.map((c: any) => c.name),
+      ['Ana Reyes', 'ben Cruz'], // A-Z, ignoring upper/lower case
+    );
+    assert.equal(typeof first.body.items[0].orderCount, 'number');
+
+    assert.deepEqual(
+      (await staff.get('/api/customers?q=cruz')).body.items.map((c: any) => c.name),
+      ['ben Cruz', 'Juan Dela Cruz'],
+    );
+    assert.equal((await staff.get('/api/customers?q=0917')).body.items[0].name, 'Juan Dela Cruz');
+    assert.equal((await staff.get('/api/customers?q=zara@mail')).body.total, 1);
+    assert.equal((await staff.get('/api/customers?q=.*')).body.total, 0); // regex characters are plain text
+  });
+
+  it('counts each customer’s orders', async () => {
+    const juan = (await staff.get('/api/customers?q=juan')).body.items[0];
+    const orders = await staff.get(`/api/orders?customerId=${juan.id}&limit=1`);
+    assert.equal(juan.orderCount, orders.body.total);
+  });
+});
+
+describe('orders come with names', () => {
+  it('includes the customer and service name in the list and in one order', async () => {
+    const order = await newOrder();
+    assert.equal(order.customerName, 'Juan Dela Cruz');
+    assert.equal(order.serviceName, 'Wash & Fold');
+    const list = await staff.get('/api/orders?limit=1');
+    assert.equal(list.body.items[0].customerName, 'Juan Dela Cruz');
+    assert.equal((await staff.get(`/api/orders/${order.id}`)).body.serviceName, 'Wash & Fold');
+  });
+});
+
+describe('two people editing the same order', () => {
+  it('refuses a save made from an out-of-date copy', async () => {
+    const order = await newOrder();
+    // Both open the order; the owner saves first
+    const ownerSave = await owner.put(`/api/orders/${order.id}`, { weight: 5, version: order.updatedAt });
+    assert.equal(ownerSave.status, 200);
+    // Staff still has the old copy open
+    const staffSave = await staff.put(`/api/orders/${order.id}`, { weight: 3, version: order.updatedAt });
+    assert.equal(staffSave.status, 409);
+    assert.equal(staffSave.body.code, 'ORDER_CHANGED');
+    assert.equal((await staff.get(`/api/orders/${order.id}`)).body.weight, 5);
+    // After loading the latest copy the save goes through
+    assert.equal(
+      (await staff.put(`/api/orders/${order.id}`, { weight: 3, version: ownerSave.body.updatedAt })).status,
+      200,
+    );
+  });
+
+  it('needs a real change besides the version', async () => {
+    const order = await newOrder();
+    assert.equal((await staff.put(`/api/orders/${order.id}`, { version: order.updatedAt })).status, 400);
+  });
+});
