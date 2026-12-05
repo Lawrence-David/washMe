@@ -124,12 +124,12 @@ describe('order rules', () => {
     assert.equal((await staff.get('/api/orders/not-an-id')).status, 400);
   });
 
-  it('staff move orders forward only; the owner can move them back', async () => {
+  it('orders move forward only, for staff and the owner alike', async () => {
     const { id } = await newOrder();
     assert.equal((await staff.put(`/api/orders/${id}`, { status: 'In Progress' })).status, 200);
     assert.equal((await staff.put(`/api/orders/${id}`, { status: 'Ready' })).status, 200);
     assert.equal((await staff.put(`/api/orders/${id}`, { status: 'In Progress' })).status, 400);
-    assert.equal((await owner.put(`/api/orders/${id}`, { status: 'In Progress' })).status, 200);
+    assert.equal((await owner.put(`/api/orders/${id}`, { status: 'In Progress' })).status, 400);
   });
 
   it('an order must be paid before it is completed', async () => {
@@ -141,11 +141,14 @@ describe('order rules', () => {
     assert.ok(done.body.paidAt);
   });
 
-  it('only the owner reopens a completed order', async () => {
-    const { id } = await newOrder('Paid');
-    await staff.put(`/api/orders/${id}`, { status: 'Completed' });
-    assert.equal((await staff.put(`/api/orders/${id}`, { status: 'Ready' })).status, 400);
-    assert.equal((await owner.put(`/api/orders/${id}`, { status: 'Ready' })).status, 200);
+  it('completed and cancelled orders are final', async () => {
+    const done = await newOrder('Paid');
+    await staff.put(`/api/orders/${done.id}`, { status: 'Completed' });
+    assert.equal((await staff.put(`/api/orders/${done.id}`, { status: 'Ready' })).status, 400);
+    assert.equal((await owner.put(`/api/orders/${done.id}`, { status: 'Ready' })).status, 400);
+    const cancelled = await newOrder();
+    await staff.put(`/api/orders/${cancelled.id}`, { status: 'Cancelled' });
+    assert.equal((await owner.put(`/api/orders/${cancelled.id}`, { status: 'Pending' })).status, 400);
   });
 
   it('cancelling a paid order needs a refund-or-keep decision', async () => {
@@ -163,10 +166,10 @@ describe('order rules', () => {
     assert.equal((await staff.put(`/api/orders/${id}`, { payment: 'Refunded' })).status, 400);
   });
 
-  it('only the owner marks a paid order unpaid', async () => {
+  it('a paid order can never go back to unpaid', async () => {
     const { id } = await newOrder('Paid');
     assert.equal((await staff.put(`/api/orders/${id}`, { payment: 'Unpaid' })).status, 400);
-    assert.equal((await owner.put(`/api/orders/${id}`, { payment: 'Unpaid' })).status, 200);
+    assert.equal((await owner.put(`/api/orders/${id}`, { payment: 'Unpaid' })).status, 400);
   });
 
   it('locks customer, service and weight once the order is paid', async () => {

@@ -128,7 +128,6 @@ export const updateOrder = async (req: Request, res: Response) => {
   const order = await Order.findById(req.params.id);
   if (!order) return res.status(404).json({ error: 'Not found' });
 
-  const role = req.user!.role;
   const body = req.body as Partial<{
     customerId: string;
     serviceId: string;
@@ -151,12 +150,9 @@ export const updateOrder = async (req: Request, res: Response) => {
 
   // 1. What was ordered can't change once it's paid or closed
   if ((customerChanged || serviceChanged || weightChanged) && isLocked(current)) {
-    return res.status(400).json({
-      error:
-        role === 'owner'
-          ? 'This order is paid or closed, so its customer, service and weight are locked. Mark it Unpaid first to correct it.'
-          : 'This order is paid or closed, so its customer, service and weight are locked.',
-    });
+    return res
+      .status(400)
+      .json({ error: 'This order is paid or closed, so its customer, service and weight are locked.' });
   }
 
   const next = { status: body.status ?? current.status, payment: body.payment ?? current.payment };
@@ -171,8 +167,8 @@ export const updateOrder = async (req: Request, res: Response) => {
 
   // 3. Status / payment rules
   const ruleError =
-    statusChangeError(current.status, next.status, role) ||
-    paymentChangeError(current.payment, next.payment, next.status, role) ||
+    statusChangeError(current.status, next.status) ||
+    paymentChangeError(current.payment, next.payment, next.status) ||
     finalStateError(next);
   if (ruleError) return res.status(400).json({ error: ruleError });
 

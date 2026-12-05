@@ -234,7 +234,7 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
       {modal && (
         <Modal title={MODAL_TITLES[modal.type](modal.item)} onClose={close}>
           {modal.type === 'order' && (
-            <OrderForm order={modal.item} services={services} role={user.role} onSaved={saved} onClose={close} />
+            <OrderForm order={modal.item} services={services} onSaved={saved} onClose={close} />
           )}
           {modal.type === 'customer' && <CustomerForm item={modal.item} onSaved={saved} onClose={close} />}
           {modal.type === 'service' && <ServiceForm item={modal.item} onSaved={saved} onClose={close} />}

@@ -104,7 +104,6 @@ The commit that formatted everything is listed in `.git-blame-ignore-revs`; run
 |---|---|---|
 | Add / edit customers, create orders | ✓ | ✓ |
 | Move orders forward, mark paid, cancel (refund or keep payment) | ✓ | ✓ |
-| Move orders backwards, reopen completed/cancelled, mark paid orders unpaid | | ✓ |
 | Add / change services and prices | | ✓ |
 | Delete customers, services, unpaid orders | | ✓ |
 | Manage staff accounts | | ✓ |
@@ -114,11 +113,12 @@ The commit that formatted everything is listed in `.git-blame-ignore-revs`; run
 Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/constants/orderRules.js` (so the UI only offers valid choices). Keep the two in sync; a test fails when they disagree.
 
 - New orders always start **Pending**. Payment can be Unpaid, or Paid if the customer pays upfront.
-- Status moves forward: Pending → In Progress → Ready → Completed (plus Cancelled). Steps may be skipped, never reversed by staff.
+- Status moves forward: Pending → In Progress → Ready → Completed (plus Cancelled). Steps may be skipped, but nobody (owner included) can move an order back.
 - Upgrading a database from the old statuses (Washing / Drying / Folding)? Run `npm run migrate-statuses` once (see below).
-- **Completed** requires **Paid**. Completed and Cancelled are final for staff; only the owner reopens.
-- The Orders page has tabs: **Active** (Pending, In Progress, Ready), **Completed & Paid**, **Cancelled** and **All**. A completed or cancelled order leaves Active and moves to its tab; reopening it brings it back. The dashboard lists active orders only.
+- **Completed** requires **Paid**. Completed and Cancelled are final.
+- The Orders page has tabs: **Active** (Pending, In Progress, Ready), **Completed & Paid**, **Cancelled** and **All**. A completed or cancelled order leaves Active and moves to its tab. The dashboard lists active orders only.
 - Cancelling a **paid** order needs a decision: **Refunded** (removed from the paid total) or keep **Paid**.
+- Payment also only moves forward: Unpaid → Paid → Refunded. A paid order can never be marked unpaid.
 - Once an order is paid or closed, its customer, service and weight are locked.
 - Every change is logged in the order's activity history (who, what, when).
 - If someone else saved an order while you had it open, your save is refused (`409 ORDER_CHANGED`) instead of overwriting their change; the form offers **Load latest**. `PUT /orders/:id` takes the `updatedAt` it was opened with as `version`.
