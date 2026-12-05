@@ -117,6 +117,7 @@ Rules live in `backend/src/utils/orderRules.ts` (enforced) and `frontend/src/con
 - Upgrading a database from the old statuses (Washing / Drying / Folding)? Run `npm run migrate-statuses` once (see below).
 - **Completed** requires **Paid**. Completed and Cancelled are final.
 - The Orders page has tabs: **Active** (Pending, In Progress, Ready), **Completed & Paid**, **Cancelled** and **All**. A completed or cancelled order leaves Active and moves to its tab. The dashboard lists active orders only.
+- In the order lists, Status and Payment are dropdowns that only offer allowed choices. Routine steps save straight away; **Completed**, **Cancelled** and **Paid** ask first, since they can't be taken back. Clicking a row opens the order.
 - Cancelling a **paid** order needs a decision: **Refunded** (removed from the paid total) or keep **Paid**.
 - Payment also only moves forward: Unpaid → Paid → Refunded. A paid order can never be marked unpaid.
 - Once an order is paid or closed, its customer, service and weight are locked.
