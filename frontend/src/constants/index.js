@@ -1,7 +1,6 @@
 import { LayoutDashboard, ShoppingBag, Users, Layers, UserCog } from 'lucide-react';
 
-export const STATUSES = ['Pending', 'In Progress', 'Ready', 'Completed', 'Cancelled'];
-export const PAYMENTS = ['Unpaid', 'Paid', 'Refunded'];
+export { STATUSES, PAYMENTS } from './orderValues.js';
 
 // ownerOnly pages are hidden from staff (the API also refuses them)
 export const NAV = [

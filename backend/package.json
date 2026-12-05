@@ -12,7 +12,7 @@
     "seed": "tsx src/scripts/seed.ts",
     "create-user": "tsx src/scripts/createUser.ts",
     "migrate-statuses": "tsx src/scripts/migrateStatuses.ts",
-    "test": "tsx --test test/api.test.ts",
+    "test": "tsx --test test/orderRules.test.ts test/api.test.ts",
     "lint": "eslint .",
     "format": "prettier --write src test",
     "format:check": "prettier --check src test"

@@ -31,6 +31,11 @@ jobs:
           npm ci --prefix backend
           npm ci --prefix frontend
 
+      - name: Lint and formatting
+        run: |
+          npm run lint
+          npm run format:check
+
       - name: Build (type-checks the backend, bundles the frontend)
         run: npm run build
 
