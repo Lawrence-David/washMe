@@ -1,4 +1,4 @@
-import { STATUSES, PAYMENTS } from './orderValues.js';
+import { PAYMENTS } from './orderValues.js';
 
 // Copy of the backend rules (backend/src/utils/orderRules.ts), used to show only valid
 // choices. The backend still checks everything. Keep both files in sync:
@@ -11,25 +11,18 @@ export const isClosed = (status) => status === 'Completed' || status === 'Cancel
 // Paid or closed orders can't change customer, service or weight
 export const isLocked = (order) => order.payment !== 'Unpaid' || isClosed(order.status);
 
-// Statuses the user may pick for an order that is currently `status`
-export function statusOptions(status, role) {
-  if (role === 'owner') return STATUSES; // owner can correct or reopen
+// Statuses an order that is currently `status` may move to (forward only, for everyone)
+export function statusOptions(status) {
   if (isClosed(status)) return [status];
-  return [...FLOW.slice(FLOW.indexOf(status)), 'Cancelled']; // forward only
+  return [...FLOW.slice(FLOW.indexOf(status)), 'Cancelled'];
 }
 
-// Payment values the user may pick, given the current payment and the status being saved
-export function paymentOptions(payment, nextStatus, role) {
+// Payment values allowed next, given the current payment and the status being saved.
+// Payment only moves forward: Unpaid -> Paid -> Refunded (a refund only when cancelling).
+export function paymentOptions(payment, nextStatus) {
   const allowed = new Set([payment]);
   if (payment === 'Unpaid') allowed.add('Paid');
-  if (payment === 'Paid') {
-    if (role === 'owner') allowed.add('Unpaid');
-    if (nextStatus === 'Cancelled') allowed.add('Refunded');
-  }
-  if (payment === 'Refunded' && role === 'owner') {
-    allowed.add('Paid');
-    allowed.add('Unpaid');
-  }
+  if (payment === 'Paid' && nextStatus === 'Cancelled') allowed.add('Refunded');
   return PAYMENTS.filter((p) => allowed.has(p));
 }
 

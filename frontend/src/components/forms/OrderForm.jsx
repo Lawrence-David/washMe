@@ -3,6 +3,7 @@ import { Lock, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { peso, dateTime } from '../../utils/format.js';
 import { isLocked, statusOptions, paymentOptions, finalStateError } from '../../constants/orderRules.js';
+import { STATUSES, PAYMENTS } from '../../constants/orderValues.js';
 import Field from '../Field.jsx';
 import FormFooter from '../FormFooter.jsx';
 import CustomerPicker from '../CustomerPicker.jsx';
@@ -55,7 +56,7 @@ const HISTORY_LABELS = {
   customer: 'Customer',
 };
 
-function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
+function OrderFormBody({ order, services, onSaved, onClose, onReload }) {
   const editing = Boolean(order);
   const [form, setForm] = useState(
     editing
@@ -74,8 +75,8 @@ function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
   const [stale, setStale] = useState(false); // someone else saved this order after it was opened
 
   const locked = editing && isLocked(order);
-  const statusChoices = editing ? statusOptions(order.status, role) : ['Pending'];
-  const paymentChoices = editing ? paymentOptions(order.payment, form.status, role) : ['Unpaid', 'Paid'];
+  const statusChoices = editing ? statusOptions(order.status) : ['Pending'];
+  const paymentChoices = editing ? paymentOptions(order.payment, form.status) : ['Unpaid', 'Paid'];
   // Cancelling a paid order: someone has to decide what happens to the money
   const decidingRefund =
     editing && order.payment === 'Paid' && order.status !== 'Cancelled' && form.status === 'Cancelled';
@@ -89,7 +90,7 @@ function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
 
   function changeStatus(status) {
     // If the current payment choice isn't valid for the new status, go back to the saved one
-    const allowed = paymentOptions(order?.payment ?? 'Unpaid', status, role);
+    const allowed = paymentOptions(order?.payment ?? 'Unpaid', status);
     setForm({ ...form, status, payment: allowed.includes(form.payment) ? form.payment : (order?.payment ?? 'Unpaid') });
     setRefundChoice('');
   }
@@ -140,7 +141,6 @@ function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
           <span>
             This order is {order.payment !== 'Unpaid' ? order.payment.toLowerCase() : order.status.toLowerCase()}, so
             its customer, service and weight are locked.
-            {role === 'owner' && ' To correct them, set Payment back to Unpaid first.'}
           </span>
         </p>
       )}
@@ -184,16 +184,21 @@ function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
       <div className="formrow">
         <Field label="Order status">
           <select value={form.status} onChange={(e) => changeStatus(e.target.value)} disabled={!editing}>
-            {statusChoices.map((s) => (
-              <option key={s}>{s}</option>
+            {/* Every status is listed; ones the order can't go to (e.g. back a step) are greyed out */}
+            {STATUSES.map((s) => (
+              <option key={s} disabled={!statusChoices.includes(s)}>
+                {s}
+              </option>
             ))}
           </select>
         </Field>
         {!decidingRefund && (
           <Field label="Payment">
             <select value={form.payment} onChange={set('payment')} disabled={paymentChoices.length < 2}>
-              {paymentChoices.map((p) => (
-                <option key={p}>{p}</option>
+              {PAYMENTS.map((p) => (
+                <option key={p} disabled={!paymentChoices.includes(p)}>
+                  {p}
+                </option>
               ))}
             </select>
           </Field>
