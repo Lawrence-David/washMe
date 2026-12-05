@@ -11,7 +11,7 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "start": "npm --prefix backend start",
-    "seed": "npm --prefix backend run seed",
+    "seed": "npm --prefix backend run seed --",
     "create-user": "npm --prefix backend run create-user --",
     "migrate-statuses": "npm --prefix backend run migrate-statuses --",
     "test": "npm --prefix backend test",

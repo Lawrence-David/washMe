@@ -1,12 +1,25 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { api } from '../services/api.js';
+import { useApi, useDebounced } from '../hooks/useApi.js';
+import { PAGE_SIZE } from '../constants';
 import Empty from '../components/Empty.jsx';
 import RowActions from '../components/RowActions.jsx';
+import Pagination from '../components/Pagination.jsx';
 
-export default function Customers({ customers, listsLoading, isOwner, open, remove }) {
+// Search and paging happen on the server, so this stays fast with thousands of customers
+export default function Customers({ version, isOwner, open, remove }) {
   const [search, setSearch] = useState('');
-  const term = search.toLowerCase();
-  const visible = customers.filter((c) => `${c.name} ${c.phone} ${c.email}`.toLowerCase().includes(term));
+  const [page, setPage] = useState(1);
+  const q = useDebounced(search.trim());
+
+  const res = useApi(() => api.list('customers', { page, limit: PAGE_SIZE, q }), [page, q, version]);
+  const data = res.data;
+  // If the last customer on the last page was deleted, show the new last page
+  const shownPage = data ? Math.min(page, data.pages) : page;
+  if (shownPage !== page) setPage(shownPage);
+
+  const customers = data?.items ?? [];
 
   return (
     <section className="panel">
@@ -15,12 +28,16 @@ export default function Customers({ customers, listsLoading, isOwner, open, remo
           <Search size={18} />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search customers..."
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search name, phone or email..."
             aria-label="Search customers"
           />
         </div>
       </div>
+      {res.error && <p className="warning listerror">{res.error}</p>}
       <div className="tablewrap">
         <table>
           <thead>
@@ -33,7 +50,7 @@ export default function Customers({ customers, listsLoading, isOwner, open, remo
             </tr>
           </thead>
           <tbody>
-            {visible.map((c) => (
+            {customers.map((c) => (
               <tr key={c.id}>
                 <td>
                   <div className="customername">
@@ -55,16 +72,19 @@ export default function Customers({ customers, listsLoading, isOwner, open, remo
             ))}
           </tbody>
         </table>
-        {listsLoading ? (
+        {!data && !res.error ? (
           <div className="empty">
             <span>Loading customers...</span>
           </div>
         ) : (
-          visible.length === 0 && (
-            <Empty text={search ? 'No customers match your search.' : 'Add a customer to get started.'} />
+          customers.length === 0 && (
+            <Empty text={q ? 'No customers match your search.' : 'Add a customer to get started.'} />
           )
         )}
       </div>
+      {data && (
+        <Pagination page={data.page} pages={data.pages} total={data.total} limit={data.limit} onPage={setPage} />
+      )}
     </section>
   );
 }

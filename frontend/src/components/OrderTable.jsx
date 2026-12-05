@@ -3,7 +3,7 @@ import Empty from './Empty.jsx';
 import RowActions from './RowActions.jsx';
 import { peso } from '../utils/format.js';
 
-export default function OrderTable({ orders, loading, customerName, serviceName, isOwner, open, remove, emptyText }) {
+export default function OrderTable({ orders, loading, isOwner, open, remove, emptyText }) {
   return (
     <div className="tablewrap">
       <table>
@@ -25,9 +25,9 @@ export default function OrderTable({ orders, loading, customerName, serviceName,
                 <strong>{o.code}</strong>
                 <small>{o.date}</small>
               </td>
-              <td>{customerName(o.customerId)}</td>
+              <td>{o.customerName ?? 'Deleted customer'}</td>
               <td>
-                {serviceName(o.serviceId)}
+                {o.serviceName ?? 'Deleted service'}
                 <small>
                   {o.weight} kg × {peso(o.price)}
                 </small>

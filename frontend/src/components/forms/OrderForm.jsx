@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock, RefreshCw } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { peso, dateTime } from '../../utils/format.js';
 import { isLocked, statusOptions, paymentOptions, finalStateError } from '../../constants/orderRules.js';
 import Field from '../Field.jsx';
 import FormFooter from '../FormFooter.jsx';
+import CustomerPicker from '../CustomerPicker.jsx';
 
 // New order, or open an existing one. For an existing order the latest copy (with its
 // activity log) is fetched first, so the rules are checked against fresh data.
 export default function OrderForm({ order, ...rest }) {
   const [full, setFull] = useState(null);
   const [error, setError] = useState('');
+  const [reloads, setReloads] = useState(0); // bumped by "Load latest" after someone else changed the order
 
   useEffect(() => {
     if (!order) return;
@@ -22,7 +24,7 @@ export default function OrderForm({ order, ...rest }) {
     return () => {
       alive = false;
     };
-  }, [order]);
+  }, [order, reloads]);
 
   if (!order) return <OrderFormBody order={null} {...rest} />;
   if (error)
@@ -37,7 +39,12 @@ export default function OrderForm({ order, ...rest }) {
         <p className="hint">Loading order...</p>
       </div>
     );
-  return <OrderFormBody order={full} {...rest} />;
+  const reload = () => {
+    setFull(null);
+    setReloads((n) => n + 1);
+  };
+  // key: a freshly loaded copy starts the form over
+  return <OrderFormBody key={full.updatedAt} order={full} onReload={reload} {...rest} />;
 }
 
 const HISTORY_LABELS = {
@@ -48,7 +55,7 @@ const HISTORY_LABELS = {
   customer: 'Customer',
 };
 
-function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
+function OrderFormBody({ order, services, role, onSaved, onClose, onReload }) {
   const editing = Boolean(order);
   const [form, setForm] = useState(
     editing
@@ -64,6 +71,7 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
   const [refundChoice, setRefundChoice] = useState(''); // '' | 'Refunded' | 'Paid'
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [stale, setStale] = useState(false); // someone else saved this order after it was opened
 
   const locked = editing && isLocked(order);
   const statusChoices = editing ? statusOptions(order.status, role) : ['Pending'];
@@ -108,6 +116,7 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
       if (form.status !== order.status) body.status = form.status;
       if (decidingRefund || nextPayment !== order.payment) body.payment = nextPayment;
       if (!Object.keys(body).length) return onClose();
+      body.version = order.updatedAt; // the server refuses the save if the order changed since
     }
 
     setSaving(true);
@@ -117,6 +126,7 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
       onSaved();
     } catch (err) {
       setError(err.message);
+      setStale(err.code === 'ORDER_CHANGED');
       setSaving(false);
     }
   }
@@ -136,16 +146,12 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
         </p>
       )}
 
-      <Field label="Customer *">
-        <select required value={form.customerId} onChange={set('customerId')} disabled={locked}>
-          <option value="">Select customer</option>
-          {customers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <CustomerPicker
+        value={form.customerId}
+        valueName={order?.customerName}
+        onChange={(customerId) => setForm({ ...form, customerId })}
+        disabled={locked}
+      />
       <Field label="Service *">
         <select required value={form.serviceId} onChange={set('serviceId')} disabled={locked}>
           <option value="">Select service</option>
@@ -237,12 +243,15 @@ function OrderFormBody({ order, customers, services, role, onSaved, onClose }) {
         </span>
         <strong>{peso(total)}</strong>
       </div>
-      {(customers.length === 0 || services.length === 0) && (
-        <p className="warning">Create a customer and service before adding an order.</p>
-      )}
+      {services.length === 0 && <p className="warning">Add a service before adding an order.</p>}
       {error && (
         <p className="warning" role="alert">
           {error}
+          {stale && (
+            <button type="button" className="secondary inline" onClick={onReload}>
+              <RefreshCw size={14} /> Load latest
+            </button>
+          )}
         </p>
       )}
 

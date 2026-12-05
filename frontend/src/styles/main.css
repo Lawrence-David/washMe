@@ -82,3 +82,17 @@ tr.inactive td{opacity:.55}.you{font-weight:600;color:#98a3b4}
 .historywhen{font-size:10px;color:#9aa6b7;font-weight:700}
 
 @media(max-width:720px){.usermeta{display:none}.filters{width:100%}.datefilter{flex:1}.datefilter input{width:100%}.pagination{padding:14px}}
+/* Confirm dialog, toast messages, inline button */
+.confirmtext{margin:0 0 18px;font-size:13px;line-height:1.6;color:#586e7e}
+.primary.danger{background:#c4554d}
+.primary.danger:hover{background:#ab443d}
+.secondary.inline{padding:6px 10px;margin-left:10px;font-size:11px;vertical-align:middle}
+.toastregion{position:fixed;right:22px;bottom:22px;z-index:60;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:240px;max-width:min(420px,calc(100vw - 44px));padding:13px 14px 13px 16px;border-radius:12px;background:#fff;border:1px solid #e9e3df;border-left:4px solid #5aa77d;box-shadow:0 12px 32px #3e496322;font-size:13px;font-weight:700;color:#45546e;animation:toastin .18s ease-out}
+.toast svg{color:#5aa77d;flex:none}
+.toast.error{border-left-color:#c4554d}
+.toast.error svg{color:#c4554d}
+.toast span{flex:1}
+.toastclose{border:0;background:none;font-size:18px;line-height:1;color:#8d98aa;padding:2px 4px;cursor:pointer}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
