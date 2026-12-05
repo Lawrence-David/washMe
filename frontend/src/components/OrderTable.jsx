@@ -1,8 +1,10 @@
+import { Trash2 } from 'lucide-react';
 import Badge from './Badge.jsx';
 import Empty from './Empty.jsx';
-import RowActions from './RowActions.jsx';
 import { peso } from '../utils/format.js';
 
+// The order lists (Dashboard and Orders page). Clicking a row opens the order. The order code is
+// also a button, so the keyboard can reach it. Only the owner gets an Actions column, for deleting.
 export default function OrderTable({ orders, loading, isOwner, open, remove, emptyText }) {
   return (
     <div className="tablewrap">
@@ -15,14 +17,25 @@ export default function OrderTable({ orders, loading, isOwner, open, remove, emp
             <th>Amount</th>
             <th>Status</th>
             <th>Payment</th>
-            <th>Actions</th>
+            {isOwner && (
+              <th className="cellactions">
+                <span className="visuallyhidden">Actions</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
           {orders.map((o) => (
-            <tr key={o.id}>
+            <tr
+              key={o.id}
+              className="clickrow"
+              // The delete button does its own thing; anywhere else on the row opens the order
+              onClick={(e) => !e.target.closest('button') && open('order', o)}
+            >
               <td>
-                <strong>{o.code}</strong>
+                <button type="button" className="rowlink" onClick={() => open('order', o)}>
+                  {o.code}
+                </button>
                 <small>{o.date}</small>
               </td>
               <td data-label="Customer">{o.customerName ?? 'Deleted customer'}</td>
@@ -43,14 +56,22 @@ export default function OrderTable({ orders, loading, isOwner, open, remove, emp
               <td data-label="Payment">
                 <Badge>{o.payment}</Badge>
               </td>
-              <td>
-                <RowActions
-                  editLabel="Open order"
-                  onEdit={() => open('order', o)}
-                  // Only the owner deletes, and paid orders are kept for the records
-                  onDelete={isOwner && o.payment !== 'Paid' ? () => remove('orders', o, `order ${o.code}`) : null}
-                />
-              </td>
+              {isOwner && (
+                <td className="cellactions">
+                  {/* Paid orders are kept for the records */}
+                  {o.payment !== 'Paid' && (
+                    <button
+                      type="button"
+                      className="iconbtn delete"
+                      aria-label={`Delete order ${o.code}`}
+                      title="Delete"
+                      onClick={() => remove('orders', o, `order ${o.code}`)}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

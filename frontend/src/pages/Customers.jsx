@@ -46,7 +46,7 @@ export default function Customers({ version, isOwner, open, remove }) {
               <th>Phone number</th>
               <th>Email</th>
               <th>Orders</th>
-              <th>Actions</th>
+              <th className="cellactions">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -61,7 +61,7 @@ export default function Customers({ version, isOwner, open, remove }) {
                 <td data-label="Phone">{c.phone || '—'}</td>
                 <td data-label="Email">{c.email || '—'}</td>
                 <td data-label="Orders">{c.orderCount ?? 0}</td>
-                <td>
+                <td className="cellactions">
                   <RowActions
                     onEdit={() => open('customer', c)}
                     // Customers with orders are kept for the records

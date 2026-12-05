@@ -20,7 +20,7 @@ export default function Staff({ user, version, open }) {
               <th>Username</th>
               <th>Role</th>
               <th>Status</th>
-              <th>Actions</th>
+              <th className="cellactions">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -44,7 +44,7 @@ export default function Staff({ user, version, open }) {
                     {u.active ? 'Active' : 'Turned off'}
                   </span>
                 </td>
-                <td>
+                <td className="cellactions">
                   <RowActions onEdit={() => open('user', u)} />
                 </td>
               </tr>
