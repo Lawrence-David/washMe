@@ -3,11 +3,15 @@ import { api } from '../services/api.js';
 import { useApi } from '../hooks/useApi.js';
 import { peso } from '../utils/format.js';
 import OrderTable from '../components/OrderTable.jsx';
+import { ORDER_TABS } from '../constants';
+
+const ACTIVE_STATUSES = ORDER_TABS.find((t) => t.id === 'active').statuses.join(',');
 
 export default function Dashboard(props) {
   const { user, version, open, navigate } = props;
   const stats = useApi(() => api.orderStats(), [version]);
-  const latest = useApi(() => api.list('orders', { limit: 5 }), [version]);
+  // Only orders still being worked on; completed and cancelled ones are on the Orders page tabs
+  const latest = useApi(() => api.list('orders', { limit: 5, status: ACTIVE_STATUSES }), [version]);
   const s = stats.data ?? { total: 0, active: 0, completed: 0, readyUnpaid: 0, revenue: 0 };
   const firstName = user.name.split(' ')[0];
 
@@ -81,8 +85,8 @@ export default function Dashboard(props) {
       <section className="panel">
         <div className="panelhead">
           <div>
-            <h2>Recent Orders</h2>
-            <p>Keep an eye on your latest laundry requests.</p>
+            <h2>Active Orders</h2>
+            <p>The latest orders still being washed or waiting for pickup.</p>
           </div>
           <button className="secondary" onClick={() => navigate('orders')}>
             View all orders <ArrowUpRight size={16} />
@@ -92,7 +96,7 @@ export default function Dashboard(props) {
           {...props}
           orders={latest.data?.items ?? []}
           loading={!latest.data && !latest.error}
-          emptyText={latest.error || 'Add your first laundry order to see it here.'}
+          emptyText={latest.error || 'No active orders right now. New orders show up here.'}
         />
       </section>
     </>

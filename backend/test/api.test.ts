@@ -242,6 +242,24 @@ describe('one site for the app and the API', { skip: !builtFrontend && 'frontend
     }
   });
 
+  it('serves its own files and API to its own address, even with an Origin header', async () => {
+    const page = await fetch(api.base + '/', { headers: { Origin: api.base } });
+    assert.equal(page.status, 200);
+    const asset = (await page.text()).match(/src="(\/assets\/[^"]+\.js)"/)![1];
+    assert.equal((await fetch(api.base + asset, { headers: { Origin: api.base } })).status, 200);
+    const login = await fetch(api.base + '/api/auth/login', {
+      method: 'POST',
+      headers: { Origin: api.base, 'Content-Type': 'application/json' },
+      body: JSON.stringify(STAFF),
+    });
+    assert.equal(login.status, 200);
+  });
+
+  it('still refuses other sites that are not in CORS_ORIGIN', async () => {
+    const res = await fetch(api.base + '/api/auth/me', { headers: { Origin: 'https://evil.example' } });
+    assert.equal(res.status, 403);
+  });
+
   it('still answers unknown API paths with a JSON 404', async () => {
     const res = await owner.get('/api/nope');
     assert.equal(res.status, 404);
@@ -315,5 +333,24 @@ describe('two people editing the same order', () => {
   it('needs a real change besides the version', async () => {
     const order = await newOrder();
     assert.equal((await staff.put(`/api/orders/${order.id}`, { version: order.updatedAt })).status, 400);
+  });
+});
+
+describe('order tabs', () => {
+  it('filters by several statuses at once (the Active tab)', async () => {
+    const active = await staff.get('/api/orders?status=Pending,In%20Progress,Ready&limit=100');
+    assert.equal(active.status, 200);
+    assert.ok(active.body.items.length > 0);
+    assert.ok(active.body.items.every((o: any) => ['Pending', 'In Progress', 'Ready'].includes(o.status)));
+    assert.equal((await staff.get('/api/orders?status=Pending,Nope')).status, 400);
+  });
+
+  it('counts active, completed and cancelled orders for the tab labels', async () => {
+    const stats = (await staff.get('/api/orders/stats')).body;
+    const count = async (status: string) => (await staff.get(`/api/orders?status=${status}&limit=1`)).body.total;
+    assert.equal(stats.active, await count('Pending,In%20Progress,Ready'));
+    assert.equal(stats.completed, await count('Completed'));
+    assert.equal(stats.cancelled, await count('Cancelled'));
+    assert.equal(stats.active + stats.completed + stats.cancelled, stats.total);
   });
 });

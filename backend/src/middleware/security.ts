@@ -1,12 +1,12 @@
 import cors from 'cors';
 import helmet from 'helmet';
-import { Request } from 'express';
+import { Request, RequestHandler } from 'express';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { env } from '../config/env';
 
 export const securityHeaders = helmet();
 
-export const corsPolicy = cors({
+const crossSiteCors = cors({
   origin: (origin, cb) => {
     // No Origin header = non-browser client (curl, server-to-server); allowed
     if (!origin || env.corsOrigins.includes(origin)) return cb(null, true);
@@ -17,6 +17,16 @@ export const corsPolicy = cors({
   allowedHeaders: ['Content-Type'],
   maxAge: 600,
 });
+
+// Requests from this server's own address (the built frontend it serves) aren't cross-site,
+// so CORS doesn't apply. Browsers still send an Origin header for them (Vite's crossorigin
+// asset tags, POST requests), which must not be refused just because CORS_ORIGIN lists
+// another address. Everything else goes through the CORS_ORIGIN allow-list.
+export const corsPolicy: RequestHandler = (req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && origin === `${req.protocol}://${req.get('host')}`) return next();
+  return crossSiteCors(req, res, next);
+};
 
 const WINDOW = 15 * 60 * 1000;
 const limiterOptions = { standardHeaders: 'draft-7' as const, legacyHeaders: false, windowMs: WINDOW };

@@ -29,14 +29,14 @@ const withName = async (order: OrderDoc) => (await withNames([order]))[0];
 
 const money = (n: number) => Math.round(n * 100) / 100;
 
-// GET /orders?page=1&limit=20&status=Ready&q=juan&from=2026-11-01&to=2026-11-30
+// GET /orders?page=1&limit=20&status=Pending,Ready&q=juan&from=2026-11-01&to=2026-11-30
 // The history log is left out of the list to keep it light; GET /orders/:id includes it.
 export const getOrders = async (_req: Request, res: Response) => {
   const { page, limit, status, q, customerId, from, to } = res.locals.query;
   // mongoose.trusted: these operators are built here, not taken from the user, so they
   // may pass through sanitizeFilter (which strips operators from user input).
   const filter: Record<string, unknown> = {};
-  if (status) filter.status = status;
+  if (status) filter.status = mongoose.trusted({ $in: status });
   if (customerId) filter.customerId = customerId;
   if (from || to) filter.date = mongoose.trusted({ ...(from && { $gte: from }), ...(to && { $lte: to }) });
   if (q) {
@@ -72,6 +72,7 @@ export const getOrderStats = async (_req: Request, res: Response) => {
         total: { $sum: 1 },
         active: { $sum: { $cond: [{ $in: ['$status', ['Completed', 'Cancelled']] }, 0, 1] } },
         completed: { $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] } },
+        cancelled: { $sum: { $cond: [{ $eq: ['$status', 'Cancelled'] }, 1, 0] } },
         readyUnpaid: {
           $sum: { $cond: [{ $and: [{ $eq: ['$status', 'Ready'] }, { $eq: ['$payment', 'Unpaid'] }] }, 1, 0] },
         },
@@ -85,6 +86,7 @@ export const getOrderStats = async (_req: Request, res: Response) => {
     total: row?.total ?? 0,
     active: row?.active ?? 0,
     completed: row?.completed ?? 0,
+    cancelled: row?.cancelled ?? 0,
     readyUnpaid: row?.readyUnpaid ?? 0,
     revenue: money(row?.revenue ?? 0),
   });

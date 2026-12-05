@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Menu, Plus, Sparkles } from 'lucide-react';
 import { api } from './services/api.js';
-import { NAV, REFRESH_MS } from './constants';
+import { NAV, REFRESH_MS, tabForStatus } from './constants';
 import Modal from './components/Modal.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import Toast from './components/Toast.jsx';
@@ -89,11 +89,15 @@ export default function Workspace({ user, onLogout, onUserChanged }) {
 
   const open = (type, item = null) => setModal({ type, item });
   const close = () => setModal(null);
-  const saved = () => {
+  // result/before: the saved order and how it was before (OrderForm only)
+  const saved = (result, before) => {
     const what = { order: 'Order', customer: 'Customer', service: 'Service', user: 'Staff account' }[modal?.type];
     setModal(null);
     refresh();
-    if (what) notify(`${what} saved`);
+    const movedTo = result && before && tabForStatus(result.status) !== tabForStatus(before.status);
+    if (movedTo)
+      notify(`Order ${result.code} is ${result.status.toLowerCase()}. Moved to ${tabForStatus(result.status).label}.`);
+    else if (what) notify(`${what} saved`);
   };
 
   function remove(resource, item, label) {
