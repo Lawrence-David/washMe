@@ -11,6 +11,12 @@ export default function Modal({ title, onClose, children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  // The page behind stays still while the form is open (scrolling a long form doesn't scroll the list)
+  useEffect(() => {
+    document.body.classList.add('modal-open');
+    return () => document.body.classList.remove('modal-open');
+  }, []);
+
   return (
     <div
       className="overlay"

@@ -92,6 +92,8 @@ npm run format         # Prettier rewrites the files
 npm run format:check   # what CI runs
 ```
 
+Styles live in `frontend/src/styles/main.css` (Prettier formats it too). Colours and sizes are variables at the top of the file. Grey text should use `--muted` or darker so it stays readable; tables turn into labelled cards on phones through each cell's `data-label`.
+
 Editors pick up `.editorconfig` and `.prettierrc.json`. Line endings are LF for everyone (`.gitattributes`).
 The commit that formatted everything is listed in `.git-blame-ignore-revs`; run
 `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips it.

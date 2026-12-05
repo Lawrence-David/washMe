@@ -52,7 +52,7 @@ export default function Dashboard(props) {
         </div>
         <div className="stat">
           <div className="stathead">
-            <span>In Progress</span>
+            <span>Active Orders</span>
             <span className="staticon yellow">
               <Clock3 size={19} />
             </span>
